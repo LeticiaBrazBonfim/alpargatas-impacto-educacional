@@ -1,125 +1,43 @@
-# 📊 Dashboard Estratégico para o Instituto Alpargatas
+# Projetos do Instituto Alpargatas e contexto educacional
 
-[Metabase Dashboard](http://seu-metabase-url:3000) | [Documentação Técnica](dbt_transformations/GUIA_INTERNO.md) | [v1.0.0 Release](https://github.com/LeticiaBrazBonfim/cdn-alpargatas-evasao-escolar/releases/tag/v1.0.0)
+**Projeto acadêmico independente**, originado na disciplina de Análise de Dados da UFPB e desenvolvido como portfólio de engenharia e análise de dados. As análises desta versão são de responsabilidade da autora do portfólio.
 
-Análise de dados educacionais e socioeconômicos para otimizar o impacto social e combater a evasão escolar nos municípios de atuação do Instituto Alpargatas.
+## O que o projeto investiga
 
----
+**Onde e quando há registro público de atuação do Instituto Alpargatas e como evoluiu a defasagem escolar nesses municípios?**
 
-## 📚 Contexto
+O extrato de fontes abertas identifica municípios e anos com evidência de atuação. Os dados do INEP mostram a distorção idade-série, que indica a parcela de matrículas com atraso escolar. O IBGE fornece os códigos e a divisão territorial usados para relacionar as fontes.
 
-Este projeto foi originalmente entregue como trabalho acadêmico na disciplina **Análise de Dados** (2025.1, UFPB). 
+A primeira versão da aplicação terá duas formas de explorar os dados:
 
-A partir da release [v1.0.0](https://github.com/LeticiaBrazBonfim/cdn-alpargatas-evasao-escolar/releases/tag/v1.0.0), o projeto evolui continuamente como um **laboratório pessoal** para aplicar e aprofundar conhecimentos em engenharia de dados, modelo dimensional e business intelligence.
+- **Atuação por município e ano.** Consultar os registros de presença e a fonte pública de cada registro. As contagens disponíveis descrevem ações específicas. A consolidação de escolas e projetos por município depende de recortes comparáveis e deduplicados.
+- **Trajetória educacional.** Acompanhar a taxa de distorção nos anos iniciais e finais do Ensino Fundamental e compará-la com a mediana dos municípios da mesma UF, no mesmo ano e etapa. A mediana é o valor central das taxas municipais disponíveis e serve como referência de um município típico.
 
----
+O nível de análise é o município. As séries descrevem o território e os registros das ações. Estimar o efeito dos projetos sobre os estudantes exigiria identificar quem recebeu cada ação, quando e em quais condições.
 
-## 🎯 Sobre o Projeto
+## Dados utilizados
 
-Este projeto foi desenvolvido como uma solução de análise de dados para o **Instituto Alpargatas**, com o objetivo de aprimorar a eficácia de suas ações nos municípios atendidos.
+| Fonte | Período ou edição na cópia analisada | Uso |
+| --- | --- | --- |
+| Registros públicos sobre o Instituto Alpargatas | 13 registros de município e ano, em sete municípios de PB e MG, de 2020 a 2025 | Presença documentada em fontes abertas. [Extrato e fontes por registro](data/public/projetos_ia_presenca.csv) |
+| INEP | Distorção idade-série municipal de 2019 a 2025 | Comparação anual entre municípios e etapas do Ensino Fundamental. [Taxas de distorção idade-série](https://www.gov.br/inep/pt-br/acesso-a-informacao/dados-abertos/indicadores-educacionais/taxas-de-distorcao-idade-serie) |
+| IBGE | Divisão Territorial Brasileira de 2024 | Identificação dos municípios, UFs e regiões geográficas. [Divisão Territorial Brasileira](https://www.ibge.gov.br/geociencias/organizacao-do-territorio/divisao-regional/23701-divisao-territorial-brasileira.html) |
+| INEP e IBGE | IDEB dos anos iniciais até 2023 e PIB municipal de 2010 a 2023 | Fontes de contexto já presentes no projeto, para análises posteriores conforme a pergunta e a cobertura. [IDEB](https://www.gov.br/inep/pt-br/areas-de-atuacao/pesquisas-estatisticas-e-indicadores/ideb) · [PIB dos Municípios](https://www.ibge.gov.br/estatisticas/economicas/contas-nacionais/9088-produto-interno-bruto-dos-municipios.html) |
 
-A ferramenta integra dados públicos (IBGE, INEP) com dados privados do Instituto, oferecendo insights baseados em evidências através de um **dashboard no Metabase**. A análise permite:
+A planilha original do Instituto foi disponibilizada para o trabalho acadêmico e fica na preparação local. De 2020 a 2025, a ausência de uma evidência aparece como **sem registro no recorte público**. A edição de TDI de 2019 está **fora do período do extrato**. Uma taxa disponível de 0% aparece como **zero observado**. Uma linha com a taxa ausente aparece como **taxa indisponível**.
 
-- ✅ **Decisões Estratégicas**: Orientar o planejamento com dados consolidados e validados
-- 🎯 **Ações Direcionadas**: Otimizar a alocação de recursos para regiões e públicos prioritários
-- 🚀 **Maximização de Impacto Social**: Aumentar o alcance e eficiência das iniciativas educacionais
+## Como funciona e como usar
 
----
+O pipeline usa **Python e pandas** para preparar as planilhas em Parquet. O **dbt** organiza as transformações em views de staging e grava apenas as tabelas de fatos e dimensões no `core` do DuckDB.
 
-## 📊 Acessando o Dashboard
+No site público planejado, o navegador envia os filtros ao backend. O backend consulta os fatos e dimensões por SQL em uma versão validada do DuckDB, aberta em modo somente leitura, e devolve os resultados para a interface. [Arquitetura de consulta](dbt_transformations/GUIA_INTERNO.md#consulta-do-site-ao-duckdb).
 
-O dashboard em **Metabase** já está atualizado com os dados mais recentes. Você pode:
+**Estado atual.** A DTB 2024 e as taxas oficiais de distorção idade-série de 2019 a 2025 foram conciliadas com as tabelas dimensionais em DuckDB. O fato de projetos usa o extrato de presença documentada em fontes públicas. A atualização da base de consulta usa uma pasta isolada, reconcilia as fontes com o Parquet, o staging e o core e valida a candidata antes de ativá-la. O manifesto identifica os dados e o código de cada versão. O backend e a interface seguem no plano. [Evidências da atualização](dbt_transformations/GUIA_INTERNO.md#evidência-de-execução-da-s04-t02) · [Acompanhar o trabalho](PLANO_MELHORIAS.md).
 
-1. **Acessar**: [Metabase Dashboard](http://seu-metabase-url:3000)
-2. **Visualizar**: Dashboards prontos com análises de impacto
-3. **Explorar**: Dados por município, região, período
-4. **Exportar**: Relatórios em PDF/Excel
+A taxa do total municipal está disponível para todos os municípios observados no INEP em cada edição e etapa, incluindo os zeros publicados. O extrato de atuação documenta 13 registros entre as 33.421 chaves de município e ano de 2020 a 2025. [Perfil de cobertura](dbt_transformations/GUIA_INTERNO.md#evidência-de-execução-da-s03-t01).
 
-**Não é necessário instalar nada** - o dashboard já consome os dados de produção.
+A comparação da TDI municipal com a mediana da UF foi validada de 2019 a 2025 nas duas etapas. Em Campina Grande (PB), entre 2023 e 2025, a taxa caiu de 10,6% para 9,1% nos anos iniciais e subiu de 23,2% para 24,7% nos anos finais. As fontes abertas também documentam o alcance de ações específicas. A cobertura do extrato é calculada por município e ano com presença documentada. [Indicadores e casos conferidos](dbt_transformations/GUIA_INTERNO.md#evidência-de-execução-da-s03-t02).
 
----
+## Manutenção e próximos passos
 
-## 📚 Fontes de Dados
-
-O projeto integra múltiplas fontes de dados públicos e privados:
-
-### Dados Públicos
-
-- **INEP (Instituto Nacional de Estudos e Pesquisas Educacionais)**
-  - Taxa de Distorção Idade-Série (2019-2023)
-  - Índice de Desenvolvimento da Educação Básica (IDEB)
-
-- **IBGE (Instituto Brasileiro de Geografia e Estatística)**
-  - Produto Interno Bruto (PIB) Municipal (2010-2021)
-  - Divisão Territorial Brasileira (municípios, UF, regiões)
-
-### Dados Privados
-
-- **Instituto Alpargatas**
-  - Projetos de Inteligência Artificial Educacional
-  - Dados de beneficiários e instituições atendidas (2020-2025)
-
----
-
-## 💻 Arquitetura Técnica
-
-O projeto utiliza o **modelo dimensional de Kimball** implementado em **dbt (data build tool)** para garantir qualidade, rastreabilidade e manutenibilidade dos dados:
-
-```
-data/processed/*.parquet (fonte de verdade)
-    ↓
-Camada STAGING (view - leitura direta via read_parquet)
-    ↓
-Camada CORE (table - modelo dimensional)
-    ↓
-Metabase (BI + Dashboards)
-```
-
-> **Decisão Arquitetural (2026-08-27):** A camada `raw` foi removida do pipeline dbt. Os arquivos `.parquet` em `data/processed/` são lidos diretamente pela camada staging através do macro `{{ parquet() }}`, que expande para `read_parquet()` do DuckDB. Isso elimina a materialização desnecessária de tabelas intermediárias no banco de dados e reduz a poluição visual no catálogo do BI. Para reverter esta decisão (ex: migração para Postgres/Neon), recrie a pasta `models/raw/`, o arquivo `models/staging/sources.yml` e substitua `{{ parquet() }}` por `{{ ref('raw_...') }}` nos modelos staging.
-
-**53 testes automáticos** validam integridade, unicidade e consistência dos dados.
-
----
-
-## 🔧 Documentação Técnica
-
-Para desenvolvedores/analistas que precisam manter ou evoluir o projeto:
-
-- **[Guia Interno Detalhado](dbt_transformations/GUIA_INTERNO.md)**: Fluxo completo do pipeline, modelos dbt, testes
-- **[Schema de Dados](dbt_transformations/models/core/schema.yml)**: Documentação de cada tabela e coluna
-- **[README dbt](dbt_transformations/README.md)**: Referência rápida de comandos
-
----
-
-## 📋 Modelos de Dados
-
-### Dimensões
-- **dim_localidade**: Municípios, UF, Regiões Geográficas (5.571 linhas)
-- **dim_calendario**: Dimensão temporal para séries históricas
-- **dim_rede**: Tipologia de rede de ensino (Federal, Estadual, Municipal, Privada, Pública)
-
-### Fatos (Métricas)
-
-| Fato | Granularidade | Métricas |
-|------|---|---|
-| **fato_projetos_ia** | Município + Ano | Quantidade de projetos, Alunos beneficiados |
-| **fato_pib_municipios** | Município + Ano | PIB, Valor Adicionado Bruto por setor |
-| **fato_ideb_municipios** | Município + Rede + Ano | IDEB observado/projetado, Notas SAEB, Taxas de aprovação |
-| **fato_taxa_distorcao_municipio** | Município + Ano | Taxa idade-série (Fundamental + Médio) |
-| **fato_taxa_distorcao_rede_categoria** | Município + Rede + Categoria + Ano | Taxa idade-série por dependência administrativa |
-
----
-
-## 📞 Suporte e Contribuição
-
-Para dúvidas sobre o dashboard ou dados:
-- **BI/Metabase**: Entre em contato com o time de BI
-- **Dados/Modelos**: Veja a documentação técnica
-
-Para melhorias no pipeline, abra uma [Issue](https://github.com/LeticiaBraz/cdn-alpargatas-evasao-escolar/issues) no repositório.
-
----
-
-## 👨‍💻 Desenvolvimento
-
-**Leticia Braz Bonfim** - [GitHub](https://github.com/LeticiaBraz)
+O primeiro fluxo terá atualização sob demanda, com passos repetíveis, validação antes de disponibilizar uma nova versão e registro das fontes utilizadas. A coleta por APIs governamentais é uma evolução prevista para quando houver cobertura e estabilidade compatíveis com as planilhas. A preparação dos dados e a aplicação serão mantidas independentes da forma de obtenção das fontes.
