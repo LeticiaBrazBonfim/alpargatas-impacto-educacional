@@ -5,8 +5,6 @@ WITH taxas_municipais AS (
         localidade.nome_municipio,
         localidade.sigla_uf,
         calendario.ano_referencia AS ano,
-        tdi.sk_localidade,
-        tdi.sk_calendario,
         tdi.etapa_ensino,
         tdi.taxa_distorcao
     FROM fato_taxa_distorcao_municipio AS tdi
@@ -22,8 +20,6 @@ taxas_com_referencia AS (
         nome_municipio,
         sigla_uf,
         ano,
-        sk_localidade,
-        sk_calendario,
         etapa_ensino,
         taxa_distorcao,
         -- A referência inclui todos os municípios da edição na UF, incluindo o selecionado.
@@ -32,6 +28,19 @@ taxas_com_referencia AS (
         COUNT(*) OVER recorte_uf AS municipios_edicao
     FROM taxas_municipais
     WINDOW recorte_uf AS (PARTITION BY sigla_uf, ano, etapa_ensino)
+),
+
+-- A presença é resolvida no seu próprio grão antes de compor a trajetória.
+presencas_documentadas AS (
+    SELECT
+        localidade.id_municipio,
+        calendario.ano_referencia AS ano,
+        presenca.fonte_url
+    FROM fato_projetos_ia AS presenca
+    INNER JOIN dim_localidade AS localidade
+        ON presenca.sk_localidade = localidade.sk_localidade
+    INNER JOIN dim_calendario AS calendario
+        ON presenca.sk_calendario = calendario.sk_calendario
 )
 
 SELECT
@@ -48,7 +57,7 @@ SELECT
     referencia.taxa_distorcao - referencia.mediana_uf AS diferenca_pp
 FROM taxas_com_referencia AS referencia
 -- A evidência é contexto nas duas etapas. A cobertura de projetos usa o fato no grão município e ano.
-LEFT JOIN fato_projetos_ia AS projetos
+LEFT JOIN presencas_documentadas AS projetos
     ON
-        referencia.sk_localidade = projetos.sk_localidade
-        AND referencia.sk_calendario = projetos.sk_calendario;
+        referencia.id_municipio = projetos.id_municipio
+        AND referencia.ano = projetos.ano;

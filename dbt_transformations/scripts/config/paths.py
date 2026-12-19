@@ -36,13 +36,15 @@ PROCESSED_DIR = Path(environ.get("DBT_PROCESSED_DIR", DATA_DIR / "processed"))
 # ARQUIVOS RAW
 # :.:.:.:.:.:.:.:.:.:.:.:.:.:.:.:.:.:.:.:.:.:.:.:.:.:.:.:.:.:.:.:.:.:.
 
-FILE_DTB = RAW_DIR / "DTB_relatorio_br_municipios_2024.xls"
+EDICAO_DTB = 2024
+FILE_DTB = RAW_DIR / f"DTB_relatorio_br_municipios_{EDICAO_DTB}.xls"
 
 FILE_IDEB = RAW_DIR / "IDEB_anos_iniciais_2023.xlsx"
 
 FILE_PROJETOS_IA = RAW_DIR / "projetos_IA_2020-2025.xlsx"
 
 FILE_PROJETOS_PUBLICOS = DATA_DIR / "public" / "projetos_ia_presenca.csv"
+ANOS_EXTRATO_PUBLICO = tuple(range(2020, 2026))
 
 FILE_PIB = RAW_DIR / "PIB_municipios_2010-2023.xlsx"
 
@@ -51,7 +53,8 @@ FILE_PIB = RAW_DIR / "PIB_municipios_2010-2023.xlsx"
 # ARQUIVOS TDI
 # :.:.:.:.:.:.:.:.:.:.:.:.:.:.:.:.:.:.:.:.:.:.:.:.:.:.:.:.:.:.:.:.:.:.
 
-ARQUIVOS_TDI = [RAW_DIR / f"TDI_MUNICIPIOS_{ano}.xlsx" for ano in range(2019, 2026)]
+ANOS_TDI = tuple(range(2019, 2026))
+ARQUIVOS_TDI = [RAW_DIR / f"TDI_MUNICIPIOS_{ano}.xlsx" for ano in ANOS_TDI]
 
 
 # :.:.:.:.:.:.:.:.:.:.:.:.:.:.:.:.:.:.:.:.:.:.:.:.:.:.:.:.:.:.:.:.:.:.

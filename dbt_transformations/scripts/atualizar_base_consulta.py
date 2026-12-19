@@ -9,7 +9,14 @@ from sys import executable
 from tempfile import mkdtemp
 
 from config.paths import ARQUIVOS_TDI, FILE_DTB, FILE_PROJETOS_PUBLICOS, PROJECT_ROOT
-from preparar_base_consulta import conferir_base, ler_core, preparar_base, sha256
+from perfil_cobertura import gravar_perfil
+from preparar_base_consulta import (
+    conferir_base,
+    hashes_do_codigo,
+    ler_core,
+    preparar_base,
+    sha256,
+)
 
 
 PROJETO_DBT = PROJECT_ROOT / "dbt_transformations"
@@ -100,8 +107,19 @@ def versao_equivalente(controle: Path, candidata: Path) -> str | None:
         or sha256(banco_ativo) != manifesto_ativo["sha256"]
     ):
         raise ValueError("O manifesto ou o hash da versão ativa diverge do controle.")
-    campos = ("fontes", "tabelas_core")
-    if any(manifesto_ativo[campo] != manifesto_novo[campo] for campo in campos):
+    campos = ("fontes", "tabelas_core", "sha256_codigo")
+    if any(manifesto_ativo.get(campo) != manifesto_novo[campo] for campo in campos):
+        return None
+
+    entradas_ativas, entradas_novas = (
+        {
+            nome: hash_
+            for nome, hash_ in dados["sha256_entradas"].items()
+            if nome != "core.duckdb"
+        }
+        for dados in (manifesto_ativo, manifesto_novo)
+    )
+    if entradas_ativas != entradas_novas:
         return None
 
     tabelas, tipos = ler_core(candidata / "consulta.duckdb")
@@ -120,12 +138,16 @@ def atualizar(planilhas: Path, destino: Path) -> None:
     execucao = Path(mkdtemp(prefix="build-", dir=execucoes))
     print(f"Pasta da execução: {execucao}", flush=True)
     hash_extrato = sha256(FILE_PROJETOS_PUBLICOS)
+    codigo = hashes_do_codigo()
     executar_build(planilhas, execucao)
+    gravar_perfil(execucao, execucao / "qualidade")
 
     versao = f"consulta-site-{execucao.name.removeprefix('build-')}"
     candidata = execucao / versao
     preparar_base(execucao, candidata)
     manifesto = loads((candidata / "manifesto.json").read_text(encoding="utf-8"))
+    if manifesto["sha256_codigo"] != codigo:
+        raise ValueError("O código mudou durante a atualização da base de consulta.")
     if manifesto["sha256_entradas"][FILE_PROJETOS_PUBLICOS.name] != hash_extrato:
         raise ValueError(
             "O extrato público mudou entre a preparação e a geração da base."

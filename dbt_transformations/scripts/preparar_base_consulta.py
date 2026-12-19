@@ -1,5 +1,7 @@
 from argparse import ArgumentParser
+from codecs import BOM_UTF16_BE, BOM_UTF16_LE
 from hashlib import file_digest
+from hashlib import sha256 as hash_codigo_fonte
 from json import dumps
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -8,8 +10,16 @@ import duckdb
 from pandas import MultiIndex
 from pandas.testing import assert_frame_equal
 
-from config.paths import ARQUIVOS_TDI, FILE_DTB, FILE_PROJETOS_PUBLICOS
-from projetos_ia import COLUNAS_PROJETOS, ler_presenca_publica
+from config.paths import (
+    ANOS_EXTRATO_PUBLICO,
+    ANOS_TDI,
+    ARQUIVOS_TDI,
+    EDICAO_DTB,
+    FILE_DTB,
+    FILE_PROJETOS_PUBLICOS,
+    PROJECT_ROOT,
+)
+from projetos_ia import ler_presenca_publica
 
 
 CHAVE_FATOS = ["sk_localidade", "sk_calendario"]
@@ -31,13 +41,37 @@ CHAVES = {
     "fato_taxa_distorcao_municipio": [*CHAVE_FATOS, "etapa_ensino"],
     "fato_projetos_ia": CHAVE_FATOS,
 }
-ANOS_TDI = sorted(int(arquivo.stem.rsplit("_", 1)[-1]) for arquivo in ARQUIVOS_TDI)
-ANOS_EXTRATO = sorted(COLUNAS_PROJETOS)
 
 
 def sha256(arquivo: Path) -> str:
     with arquivo.open("rb") as entrada:
         return file_digest(entrada, "sha256").hexdigest()
+
+
+def hashes_do_codigo() -> dict[str, str]:
+    dbt = PROJECT_ROOT / "dbt_transformations"
+    arquivos = [
+        PROJECT_ROOT / "requirements.txt",
+        dbt / "dbt_project.yml",
+        dbt / "profiles.yml.example",
+    ]
+    for pasta in ("scripts", "models", "macros", "tests", "analyses"):
+        arquivos.extend(
+            arquivo
+            for arquivo in (dbt / pasta).rglob("*")
+            if arquivo.is_file() and arquivo.suffix in {".py", ".sql", ".yml"}
+        )
+    hashes = {}
+    for arquivo in sorted(arquivos):
+        bruto = arquivo.read_bytes()
+        codificacao = (
+            "utf-16" if bruto.startswith((BOM_UTF16_LE, BOM_UTF16_BE)) else "utf-8-sig"
+        )
+        texto = bruto.decode(codificacao).replace("\r\n", "\n")
+        hashes[arquivo.relative_to(PROJECT_ROOT).as_posix()] = hash_codigo_fonte(
+            texto.encode("utf-8")
+        ).hexdigest()
+    return hashes
 
 
 def ler_core(arquivo: Path):
@@ -69,7 +103,7 @@ def validar_recorte(tabelas):
         raise ValueError(
             "A dimensão de localidade tem campos vazios ou código IBGE repetido."
         )
-    if sorted(calendario.ano_referencia.tolist()) != ANOS_TDI:
+    if tuple(sorted(calendario.ano_referencia.tolist())) != ANOS_TDI:
         raise ValueError("O calendário deve conter uma linha por edição de TDI.")
 
     tdi = tabelas["fato_taxa_distorcao_municipio"]
@@ -96,7 +130,7 @@ def validar_recorte(tabelas):
     tdi_com_ano = tdi.assign(ano=tdi.sk_calendario.map(anos))
     universo = MultiIndex.from_frame(tdi[CHAVE_FATOS].drop_duplicates())
     if (
-        sorted(tdi_com_ano.ano.unique()) != ANOS_TDI
+        tuple(sorted(tdi_com_ano.ano.unique())) != ANOS_TDI
         or not projetos.sk_calendario.map(anos).eq(projetos.ano).all()
         or not MultiIndex.from_frame(projetos[CHAVE_FATOS]).isin(universo).all()
     ):
@@ -137,16 +171,16 @@ def validar_recorte(tabelas):
         tdi_com_ano.drop_duplicates(CHAVE_FATOS)
         .groupby("ano")
         .size()
-        .reindex(ANOS_EXTRATO)
+        .reindex(ANOS_EXTRATO_PUBLICO)
         .rename("municipios_edicao")
         .to_frame()
     )
     cobertura_projetos["presencas_documentadas"] = (
-        projetos.groupby("ano").size().reindex(ANOS_EXTRATO, fill_value=0)
+        projetos.groupby("ano").size().reindex(ANOS_EXTRATO_PUBLICO, fill_value=0)
     )
     return {
         "IBGE/DTB": {
-            "edicao": 2024,
+            "edicao": EDICAO_DTB,
             "arquivo": FILE_DTB.name,
             "municipios": len(localidade),
             "ufs": localidade.sigla_uf.nunique(),
@@ -161,7 +195,7 @@ def validar_recorte(tabelas):
         },
         "Fontes abertas/Instituto Alpargatas": {
             "extrato": FILE_PROJETOS_PUBLICOS.name,
-            "edicoes": ANOS_EXTRATO,
+            "edicoes": ANOS_EXTRATO_PUBLICO,
             "unidade": "presença documentada por município e ano",
             "municipios_com_presenca": projetos_com_id.id_municipio.nunique(),
             "cobertura": cobertura_projetos.reset_index().to_dict(orient="records"),
@@ -211,6 +245,7 @@ def preparar_base(execucao: Path, saida: Path) -> None:
         *(execucao / "raw" / arquivo.name for arquivo in (FILE_DTB, *ARQUIVOS_TDI)),
     ]
     hashes = {arquivo.name: sha256(arquivo) for arquivo in entradas}
+    codigo = hashes_do_codigo()
     tabelas, tipos = ler_core(core)
     fontes = validar_recorte(tabelas)
 
@@ -227,6 +262,9 @@ def preparar_base(execucao: Path, saida: Path) -> None:
         if {entrada.name: sha256(entrada) for entrada in entradas} != hashes:
             raise ValueError("Uma entrada mudou durante a geração da base de consulta.")
 
+        if hashes_do_codigo() != codigo:
+            raise ValueError("O código mudou durante a geração da base de consulta.")
+
         manifesto = {
             "versao": saida.name,
             "duckdb": duckdb.__version__,
@@ -234,6 +272,7 @@ def preparar_base(execucao: Path, saida: Path) -> None:
             "bytes": arquivo.stat().st_size,
             "sha256": sha256(arquivo),
             "sha256_entradas": hashes,
+            "sha256_codigo": codigo,
             "fontes": fontes,
             "tabelas_core": {
                 nome: {

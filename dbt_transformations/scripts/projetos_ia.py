@@ -5,6 +5,8 @@ import pandas as pd
 from openpyxl import load_workbook
 from openpyxl.utils import get_column_letter
 
+from config.paths import ANOS_EXTRATO_PUBLICO
+
 
 # Campos de projetos dos blocos municipais, na ordem da planilha.
 # Em 2022, AA é um contador separado que não integra o total AC.
@@ -53,7 +55,7 @@ def ler_presenca_publica(arquivo: Path, dtb: pd.DataFrame) -> pd.DataFrame:
     if (
         extrato.eq("").any().any()
         or not extrato["sigla_uf"].str.fullmatch(r"[A-Z]{2}").all()
-        or not extrato["ano"].isin(str(ano) for ano in COLUNAS_PROJETOS).all()
+        or not extrato["ano"].isin(str(ano) for ano in ANOS_EXTRATO_PUBLICO).all()
         or not extrato["fonte_url"].str.fullmatch(r"https://[^/\s]+/\S+").all()
     ):
         raise ValueError("O CSV público tem campos vazios, UF, ano ou URL inválidos.")

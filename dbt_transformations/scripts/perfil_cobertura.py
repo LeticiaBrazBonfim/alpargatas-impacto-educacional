@@ -6,7 +6,14 @@ import pandas as pd
 from openpyxl import load_workbook
 from pyarrow.parquet import ParquetFile
 
-from config.paths import FILE_PROJETOS_PUBLICOS
+from config.paths import (
+    ANOS_EXTRATO_PUBLICO,
+    ANOS_TDI,
+    ARQUIVOS_TDI,
+    EDICAO_DTB,
+    FILE_DTB,
+    FILE_PROJETOS_PUBLICOS,
+)
 from data_ingestion import ler_dtb
 from data_processing import limpar_colunas_texto_alvo, tratar_texto
 from projetos_ia import ler_presenca_publica
@@ -23,6 +30,8 @@ CHAVE_PROJETOS = [ID, ANO]
 CHAVE_TDI = [ID, ANO, CATEGORIA, REDE, ETAPA]
 ETAPAS = {"FUN_AI_CAT_0": "ANOS_INICIAIS", "FUN_AF_CAT_0": "ANOS_FINAIS"}
 CATEGORIAS = ["TOTAL", "URBANA", "RURAL"]
+# Na DTB 2024, Boa Esperança do Norte integra o universo da TDI a partir de 2025.
+ENTRADAS_POSTERIORES_NA_TDI = {5101837: 2025}
 COLUNAS_INEP = {
     "CO_MUNICIPIO": ID,
     "NU_ANO_CENSO": ANO,
@@ -60,7 +69,16 @@ def ler_tdi_original(arquivo: Path, ano: int) -> tuple[pd.DataFrame, int]:
 
     anos = pd.to_numeric(dados["NU_ANO_CENSO"], errors="coerce")
     codigos = pd.to_numeric(dados["CO_MUNICIPIO"], errors="coerce")
-    registros = anos.notna() | codigos.notna()
+    campos_de_detalhe = [
+        "NO_MUNICIPIO",
+        "SG_UF",
+        "NO_CATEGORIA",
+        "NO_DEPENDENCIA",
+        *ETAPAS,
+    ]
+    registros = (
+        anos.notna() | codigos.notna() | dados[campos_de_detalhe].notna().any(axis=1)
+    )
     chave_valida = (
         anos.eq(ano) & codigos.between(1000000, 9999999) & codigos.mod(1).eq(0)
     )
@@ -191,9 +209,7 @@ def perfilar_tdi(
     return perfil.assign(ano=int(universo[ANO].iloc[0]))
 
 
-def cruzar_estados(
-    total: pd.DataFrame, projetos: pd.DataFrame, anos_extrato: tuple[int, int]
-) -> pd.DataFrame:
+def cruzar_estados(total: pd.DataFrame, projetos: pd.DataFrame) -> pd.DataFrame:
     estados = total[[ID, ANO, UF, ETAPA, TAXA]].merge(
         projetos, on=CHAVE_PROJETOS, how="left", validate="many_to_one"
     )
@@ -201,7 +217,7 @@ def cruzar_estados(
     estados.loc[estados[TAXA].isna(), "estado_tdi"] = "TAXA_INDISPONIVEL"
     estados.loc[estados[TAXA].eq(0), "estado_tdi"] = "ZERO_OBSERVADO"
     estados["estado_projetos"] = "SEM_REGISTRO_NO_RECORTE_PUBLICO"
-    estados.loc[~estados[ANO].between(*anos_extrato), "estado_projetos"] = (
+    estados.loc[~estados[ANO].isin(ANOS_EXTRATO_PUBLICO), "estado_projetos"] = (
         "FORA_PERIODO_EXTRATO"
     )
     estados.loc[estados["fonte_url"].notna(), "estado_projetos"] = "PRESENCA_REGISTRADA"
@@ -261,12 +277,11 @@ def ler_core_tdi(core, nome, ano, calendario, localidade, redes) -> pd.DataFrame
 
 def apurar(execucao: Path) -> dict[str, pd.DataFrame]:
     raw, processed = execucao / "raw", execucao / "processed"
-    dtb = ler_dtb(raw / "DTB_relatorio_br_municipios_2024.xls")
+    dtb = ler_dtb(raw / FILE_DTB.name)
     normalizado = limpar_colunas_texto_alvo(
         dtb, ["NOME_UF", "NOME_MUNICIPIO", "NOME_REGIAO_GEOGRAFICA_IMEDIATA"]
     )
     projetos = ler_presenca_publica(FILE_PROJETOS_PUBLICOS, dtb)
-    anos_extrato = (int(projetos[ANO].min()), int(projetos[ANO].max()))
     modelos_tdi = {
         "TOTAL/TOTAL": "fato_taxa_distorcao_municipio",
         "rede_categoria": "fato_taxa_distorcao_rede_categoria",
@@ -322,7 +337,8 @@ def apurar(execucao: Path) -> dict[str, pd.DataFrame]:
         for i, transicao in enumerate(transicoes):
             campos_dtb = list(COLUNAS_DTB.values())
             entrada, saida = (
-                quadro[campos_dtb].assign(ano=2024) for quadro in quadros_dtb[i : i + 2]
+                quadro[campos_dtb].assign(ano=EDICAO_DTB)
+                for quadro in quadros_dtb[i : i + 2]
             )
             reconciliacoes.append(
                 reconciliar(entrada, saida, [ID, ANO], "DTB", transicao)
@@ -343,8 +359,8 @@ def apurar(execucao: Path) -> dict[str, pd.DataFrame]:
         arquivo_parquet = processed / "taxa_distorcao.parquet"
         rede_perfil = sorted(set(redes[REDE]) - {"DESCONHECIDO"})
         linhas_core = dict.fromkeys(modelos_tdi, 0)
-        for ano in range(2019, 2026):
-            original, notas = ler_tdi_original(raw / f"TDI_MUNICIPIOS_{ano}.xlsx", ano)
+        for ano, arquivo in zip(ANOS_TDI, ARQUIVOS_TDI, strict=True):
+            original, notas = ler_tdi_original(raw / arquivo.name, ano)
             tdi = abrir_etapas(original, marcar_fonte=True)
             parquet = abrir_etapas(
                 pd.read_parquet(
@@ -383,9 +399,18 @@ def apurar(execucao: Path) -> dict[str, pd.DataFrame]:
                 raise ValueError(
                     f"A TDI de {ano} tem municípios ou UFs sem correspondência com a DTB ou o total anual."
                 )
-            sem_linha_na_edicao = localidade.loc[
-                ~localidade[ID].isin(universo[ID]), ID
-            ].tolist()
+            sem_linha_na_edicao = sorted(set(localidade[ID]) - set(universo[ID]))
+            ausencias_esperadas = sorted(
+                codigo
+                for codigo, estreia in ENTRADAS_POSTERIORES_NA_TDI.items()
+                if ano < estreia
+            )
+            if sem_linha_na_edicao != ausencias_esperadas:
+                raise ValueError(
+                    f"O universo municipal da TDI {ano} diverge da cobertura territorial "
+                    f"esperada. Sem linha: {sem_linha_na_edicao}. "
+                    f"Ausências esperadas: {ausencias_esperadas}."
+                )
             leituras.append(
                 {
                     ANO: ano,
@@ -411,9 +436,7 @@ def apurar(execucao: Path) -> dict[str, pd.DataFrame]:
                     fato_municipal = fato.merge(
                         universo, on=[ID, ANO], how="left", validate="many_to_one"
                     )
-                    estados.append(
-                        cruzar_estados(fato_municipal, projetos_core, anos_extrato)
-                    )
+                    estados.append(cruzar_estados(fato_municipal, projetos_core))
                 linhas_core[recorte] += len(fato)
                 reconciliacoes.append(
                     reconciliar(
@@ -450,6 +473,38 @@ def apurar(execucao: Path) -> dict[str, pd.DataFrame]:
     }
 
 
+def gravar_perfil(execucao: Path, saida: Path) -> None:
+    if saida.exists():
+        raise FileExistsError(
+            "Use uma pasta de saída nova para preservar as evidências anteriores."
+        )
+    resultados = apurar(execucao)
+    saida.mkdir(parents=True)
+    for nome, quadro in resultados.items():
+        quadro.to_csv(saida / f"{nome}.csv", index=False, encoding="utf-8-sig")
+
+    reconciliacao = resultados["reconciliacao"]
+    divergencias = (
+        reconciliacao[["chaves_perdidas", "chaves_extras", "linhas_alteradas"]]
+        .sum()
+        .sum()
+    )
+    tdi = resultados["cobertura_tdi"]
+    falhas = (
+        tdi.loc[tdi[UF].eq("BR"), ["falhas_conversao", "taxas_fora_faixa"]].sum().sum()
+    )
+    print(f"Perfil gravado em {saida.resolve()}", flush=True)
+    if divergencias or falhas:
+        raise ValueError(
+            f"Reconciliação reprovada: {divergencias} divergências entre camadas e "
+            f"{falhas} falhas de conversão ou faixa. Consulte {saida.resolve()}."
+        )
+    print(
+        "Reconciliação aprovada: zero divergências e zero falhas de conversão ou faixa.",
+        flush=True,
+    )
+
+
 if __name__ == "__main__":
     parser = ArgumentParser(
         description="Confere o build público e mede sua cobertura em modo somente leitura."
@@ -464,28 +519,4 @@ if __name__ == "__main__":
         help="Pasta nova para os CSVs de qualidade.",
     )
     args = parser.parse_args()
-    if args.saida.exists():
-        parser.error(
-            "Use uma pasta de saída nova para preservar as evidências anteriores."
-        )
-
-    resultados = apurar(args.execucao)
-    args.saida.mkdir(parents=True)
-    for nome, quadro in resultados.items():
-        quadro.to_csv(args.saida / f"{nome}.csv", index=False, encoding="utf-8-sig")
-    reconciliacao = resultados["reconciliacao"]
-    divergencias = (
-        reconciliacao[["chaves_perdidas", "chaves_extras", "linhas_alteradas"]]
-        .sum()
-        .sum()
-    )
-    tdi = resultados["cobertura_tdi"]
-    falhas = (
-        tdi.loc[tdi[UF].eq("BR"), ["falhas_conversao", "taxas_fora_faixa"]].sum().sum()
-    )
-    print(f"Perfil gravado em {args.saida.resolve()}")
-    print(
-        f"Divergências entre camadas: {divergencias}. Falhas de conversão ou faixa: {falhas}."
-    )
-    if divergencias or falhas:
-        raise SystemExit(1)
+    gravar_perfil(args.execucao, args.saida)
