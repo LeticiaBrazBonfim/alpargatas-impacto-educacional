@@ -71,7 +71,7 @@ models:
   - name: dim_rede
     description: |
       Dimensão de Rede de Ensino.
-      Fontes: ideb_municipios (coluna REDE) e stg_taxa_distorcao (dependencia_administrativa).
+      Vocabulário de redes do INEP com chaves estáveis e independentes da presença das planilhas.
       Granularidade: 1 linha por tipo de rede.
     columns:
       - name: sk_rede
@@ -81,13 +81,13 @@ models:
           - not_null
 
       - name: nome_rede
-        description: "Nome padronizado da rede: FEDERAL, ESTADUAL, MUNICIPAL, PRIVADA, PÚBLICA ou DESCONHECIDO."
+        description: "Rótulos FEDERAL, ESTADUAL, MUNICIPAL, PRIVADA, PUBLICA e TOTAL. DESCONHECIDO é reservado para consumidores legados."
         tests:
           - unique
           - not_null
 
       - name: id_rede
-        description: "Código numérico da rede (0=Pública, 2=Estadual, 4=Municipal, 6=Federal, 8=Privada, -1=Desconhecido)."
+        description: "Código interno estável (0=Total, 2=Estadual, 4=Municipal, 6=Federal, 8=Privada, 10=Pública, -1=Desconhecido)."
         tests:
           - unique
           - not_null
@@ -100,9 +100,8 @@ models:
 
   - name: fato_projetos_ia
     description: |
-      Fato: Projetos de Inteligência Artificial Educacional da Alpargatas.
-      Granularidade: 1 linha por município + ano.
-      Métricas: quantidade de projetos e beneficiários por município/ano.
+      Presença documentada do Instituto Alpargatas em fontes abertas.
+      Cada linha indica presença registrada para um município e ano. Uma lacuna indica ausência de registro no extrato.
     columns:
       - name: sk_localidade
         description: "Foreign Key para dim_localidade."
@@ -123,17 +122,12 @@ models:
                 field: sk_calendario
 
       - name: ano
-        description: "Ano de execução do projeto (ano_competencia)."
+        description: "Ano da atividade identificada na fonte pública."
         tests:
           - not_null
 
-      - name: quantidade_projetos
-        description: "Total de projetos de IA executados no município naquele ano."
-        tests:
-          - not_null
-
-      - name: quantidade_beneficiados
-        description: "Soma total de alunos ou instituições beneficiadas pelos projetos."
+      - name: fonte_url
+        description: "Endereço da publicação que documenta a presença no município e ano."
         tests:
           - not_null
 
@@ -146,7 +140,7 @@ models:
       Cálculos de referência IBGE:
       - Valor Adicionado Bruto (VAB) = soma dos valores adicionados por setor
       - PIB = VAB Total + Impostos líquidos sobre produtos
-      - PIB per capita: NÃO DISPONÍVEL (não há dados de população na fonte primária)
+      - PIB per capita: valor divulgado pelo IBGE, em reais a preços correntes.
     columns:
       - name: sk_localidade
         description: "Foreign Key para dim_localidade."
@@ -281,8 +275,8 @@ models:
     description: |
       Fato: Taxa de Distorção Idade-Série (consolidado por município).
       Fonte: INEP - Censo Escolar.
-      Granularidade: 1 linha por município + ano (categoria=TOTAL, dependência=TOTAL).
-      Taxa de Distorção: percentual de alunos com idade superior à recomendada para a série.
+      Granularidade: 1 linha por município, ano e etapa do Ensino Fundamental (categoria=TOTAL, dependência=TOTAL).
+      A TDI descreve a parcela de matrículas em situação de defasagem de idade em relação à série cursada.
     columns:
       - name: sk_localidade
         description: "Foreign Key para dim_localidade."
@@ -302,22 +296,18 @@ models:
                 to: ref('dim_calendario')
                 field: sk_calendario
 
-      - name: taxa_distorcao_ensino_fundamental
-        description: |
-          Taxa de distorção idade-série no Ensino Fundamental.
-          Unidade: percentual (0-100). Valores nulos indicam ausência de dados.
+      - name: etapa_ensino
+        description: "ANOS_INICIAIS ou ANOS_FINAIS do Ensino Fundamental."
 
-      - name: taxa_distorcao_ensino_medio
-        description: |
-          Taxa de distorção idade-série no Ensino Médio.
-          Unidade: percentual (0-100). Valores nulos indicam ausência de dados.
+      - name: taxa_distorcao
+        description: "Percentual oficial do INEP de 0 a 100. Zero é observado. Nulo indica taxa indisponível."
 
   - name: fato_taxa_distorcao_rede_categoria
     description: |
       Fato: Taxa de Distorção Idade-Série desagregada por rede e categoria.
       Fonte: INEP - Censo Escolar.
-      Granularidade: 1 linha por município + rede + categoria + ano.
-      Exclui registros consolidados (TOTAL/TOTAL).
+      Granularidade: 1 linha por município, rede, categoria, ano e etapa do Ensino Fundamental.
+      Os registros TOTAL/TOTAL estão no fato municipal.
     columns:
       - name: sk_localidade
         description: "Foreign Key para dim_localidade."
@@ -347,14 +337,10 @@ models:
                 field: sk_calendario
 
       - name: categoria_localidade
-        description: "Categoria da localidade: Urbana ou Rural."
+        description: "Categoria da localidade: Urbana, Rural ou Total conforme a dependência administrativa selecionada."
 
-      - name: taxa_distorcao_ensino_fundamental
-        description: |
-          Taxa de distorção idade-série no Ensino Fundamental.
-          Unidade: percentual (0-100).
+      - name: etapa_ensino
+        description: "ANOS_INICIAIS ou ANOS_FINAIS do Ensino Fundamental."
 
-      - name: taxa_distorcao_ensino_medio
-        description: |
-          Taxa de distorção idade-série no Ensino Médio.
-          Unidade: percentual (0-100).
+      - name: taxa_distorcao
+        description: "Percentual oficial do INEP de 0 a 100. Zero é observado. Nulo indica taxa indisponível."

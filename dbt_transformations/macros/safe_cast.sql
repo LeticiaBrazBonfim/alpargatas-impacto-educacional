@@ -30,3 +30,8 @@ macro project_metric: Aplica a função regexp_replace para localizar e remover 
 {% macro project_metric(column_name) %}
     {{ safe_cast_numeric("regexp_replace(" ~ adapter.quote(column_name) ~ ", '\.0$', '')") }}
 {% endmacro %}
+
+
+{% macro cast_taxa(column_name) %}
+    TRY_CAST(NULLIF(TRIM(CAST({{ adapter.quote(column_name) }} AS VARCHAR)), '--') AS NUMERIC)
+{% endmacro %}

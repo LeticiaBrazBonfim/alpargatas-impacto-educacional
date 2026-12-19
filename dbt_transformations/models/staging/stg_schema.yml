@@ -11,7 +11,7 @@ models:
           - not_null
 
   - name: pib_municipios
-    description: "Indicadores socioeconômicos municipais (PIB/VAB - IBGE) — staging com casting direto."
+    description: "PIB municipal do IBGE. O contrato entre cabeçalhos da fonte, staging e core está em revisão."
     columns:
       - name: id_municipio
         description: "Código numérico oficial do município."
@@ -29,7 +29,7 @@ models:
         description: "Produto Interno Bruto per capita (R$ 1,00)."
 
   - name: taxa_distorcao
-    description: "Taxa de distorção idade-série (INEP) — staging unificada. Contém todos os grãos (municipio e rede/categoria). O filtro por grão é feito nos fatos core."
+    description: "Agregados oficiais da TDI do INEP. Uma linha por município, ano, categoria, dependência administrativa e etapa do Ensino Fundamental, inclusive quando a taxa está indisponível."
     columns:
       - name: id_municipio
         description: "Código numérico oficial do município."
@@ -43,24 +43,44 @@ models:
         description: "Ano do Censo Escolar."
         tests:
           - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_calendario')
+                field: ano_referencia
+      - name: sigla_uf
+        description: "Sigla informada na planilha do INEP."
+      - name: nome_municipio
+        description: "Nome informado na planilha do INEP, padronizado para conferência."
       - name: categoria_localidade
-        description: "Categoria da localidade: Urbana, Rural ou TOTAL."
+        description: "Categoria da localidade normalizada para TOTAL, URBANA ou RURAL."
         tests:
           - not_null
+          - accepted_values:
+              arguments:
+                values: ['TOTAL', 'URBANA', 'RURAL']
       - name: dependencia_administrativa
-        description: "Dependência administrativa: Federal, Estadual, Municipal, Privada ou TOTAL."
+        description: "Dependência administrativa da fonte: Federal, Estadual, Municipal, Privada, Pública ou Total."
         tests:
           - not_null
-      - name: taxa_distorcao_ensino_fundamental
-        description: "Taxa de distorção idade-série — Ensino Fundamental (decimal 0-1)."
-      - name: taxa_distorcao_ensino_medio
-        description: "Taxa de distorção idade-série — Ensino Médio (decimal 0-1)."
+          - relationships:
+              arguments:
+                to: ref('dim_rede')
+                field: nome_rede
+      - name: etapa_ensino
+        description: "Anos iniciais (FUN_AI_CAT_0) ou anos finais (FUN_AF_CAT_0)."
+        tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['ANOS_INICIAIS', 'ANOS_FINAIS']
+      - name: taxa_distorcao
+        description: "Percentual de 0 a 100 na escala da planilha do INEP. Zero é observado. Nulo indica taxa indisponível."
 
   - name: projetos_ia
-    description: "Projetos de IA educacional Alpargatas — staging 1:1. Filtra linhas com soma de projetos = 0."
+    description: "Presença documentada do Instituto Alpargatas em fonte pública, no grão município e ano."
     columns:
       - name: id_municipio
-        description: "Código numérico oficial do município (IBGE 7 dígitos). Enriquecido via DTB no pré-processamento."
+        description: "Código municipal de sete dígitos, identificado pelo nome e pela UF na DTB 2024."
         tests:
           - not_null
           - relationships:
@@ -68,16 +88,16 @@ models:
                 to: ref('dtb_municipios')
                 field: id_municipio
       - name: ano_competencia
-        description: "Ano de execução do projeto."
+        description: "Ano da atividade identificada na fonte pública."
         tests:
           - not_null
-      - name: sigla_uf
-        description: "Sigla da Unidade Federativa (ex: SP, RJ)."
-      - name: nome_municipio
-        description: "Nome do município em maiúsculas."
+      - name: fonte_url
+        description: "Endereço da evidência pública associada ao município e ano."
+        tests:
+          - not_null
 
   - name: ideb_municipios
-    description: "Índice de Desenvolvimento da Educação Básica (INEP) — staging wide format 1:1. O UNPIVOT para formato longo é realizado na camada core (fato_ideb_municipios)."
+    description: "IDEB do INEP dos anos iniciais, organizado no staging com colunas por edição. O fato reorganiza as edições em linhas. O leitor local ainda precisa ser conciliado com os componentes esperados por este modelo."
     columns:
       - name: id_municipio
         description: "Código numérico oficial do município."
@@ -92,4 +112,4 @@ models:
       - name: sigla_uf
         description: "Sigla da Unidade Federativa."
       - name: nome_rede
-        description: "Rede de ensino: ESTADUAL, MUNICIPAL ou FEDERAL."
+        description: "Rede de ensino registrada na fonte. Inclui as categorias Estadual, Municipal, Pública e Federal na edição analisada."

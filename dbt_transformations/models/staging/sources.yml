@@ -2,16 +2,16 @@ version: 2
 
 sources:
   - name: raw_parquet
-    description: "Camada bruta: arquivos Parquet em data/processed/"
+    description: "Arquivos Parquet preparados em Python e lidos pelo staging do dbt."
     meta:
-      external_location: "{{ env_var('DBT_DATA_DIR_PATH') }}/{name}.parquet"
+      external_location: "{{ env_var('DBT_PROCESSED_DIR') }}/{name}.parquet"
     tables:
       - name: dtb_municipios
         description: "Diretório Territorial Brasileiro (IBGE)."
       - name: pib_municipios
         description: "Produto Interno Bruto municipal (IBGE)."
-      - name: projetos_ia
-        description: "Métricas de projetos de IA educacional."
+      - name: projetos_ia_publicos
+        description: "Parquet de presença do Instituto Alpargatas, preparado exclusivamente a partir de fontes abertas."
       - name: ideb_municipios
         description: "Índice de Desenvolvimento da Educação Básica (INEP)."
       - name: taxa_distorcao

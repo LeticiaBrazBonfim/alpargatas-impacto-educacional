@@ -1,0 +1,11 @@
+alpargatas-impacto-educacional:
+  target: dev
+  outputs:
+    dev:
+      type: duckdb
+      path: "{{ env_var('DBT_DB_DEV_PATH') }}"
+      schema: main
+      threads: 4
+      attach:
+        - path: "{{ env_var('DBT_DB_PROD_PATH') }}"
+          alias: prod

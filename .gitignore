@@ -7,6 +7,7 @@
 
 data/raw/
 data/processed/
+data/work/
 *.parquet
 *.xlsx
 *.xls
@@ -17,6 +18,9 @@ data/processed/
 
 .env
 *.env
+.env.*
+!.env.example
+profiles.yml
 .venv/
 venv/
 dbt-env/
@@ -66,5 +70,6 @@ Thumbs.db
 
 # INSTRUÇÕES PARA AGENTES DE IA
 AGENTS.md
+!/AGENTS.md
 .agents/
 .claude/
