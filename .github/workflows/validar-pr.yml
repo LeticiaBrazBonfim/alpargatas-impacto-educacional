@@ -1,0 +1,33 @@
+name: Validar PR com dados sintéticos
+
+on: pull_request
+
+permissions:
+  contents: read
+
+jobs:
+  contratos:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Obter código do PR
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
+
+      - name: Preparar Python
+        uses: actions/setup-python@a309ff8b426b58ec0e2a45f0f869d46889d02405 # v6.2.0
+        with:
+          python-version: "3.12"
+
+      - name: Verificar arquivos versionados
+        run: python -B .github/scripts/verificar_arquivos.py
+
+      - name: Instalar dependências da fixture
+        run: >-
+          python -m pip --disable-pip-version-check install
+          -c requirements.txt -c aplicacao/requirements.txt
+          dbt-core dbt-duckdb duckdb pandas pyarrow openpyxl fastapi
+
+      - name: Validar dbt e consultas da aplicação
+        run: python -B dbt_transformations/tests/fixtures/validar.py

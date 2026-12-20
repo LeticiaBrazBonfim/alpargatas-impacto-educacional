@@ -1,5 +1,6 @@
 from argparse import ArgumentParser
 from json import dumps
+from os import environ
 from pathlib import Path
 
 import pandas as pd
@@ -7,6 +8,7 @@ import pandas as pd
 import config.paths as pth
 import data_ingestion as inj
 import data_processing as proc
+from config.ambientes import conferir_caminho, validar_preparacao
 from projetos_ia import ler_presenca_publica, reconciliar_planilha
 
 
@@ -208,14 +210,26 @@ if __name__ == "__main__":
         help="Reconcilia a planilha de uso acadêmico com a DTB.",
     )
     argumentos = parser.parse_args()
+    try:
+        academico = argumentos.fonte_projetos == pth.FILE_PROJETOS_IA or (
+            argumentos.fonte_projetos is None and not argumentos.dtb_tdi
+        )
+        ambiente = environ.get("DBT_AMBIENTE", "publico")
+        validar_preparacao(pth.RAW_DIR, pth.PROCESSED_DIR, ambiente, academico)
+        if ambiente == "privado" and not academico:
+            raise ValueError("Selecione a preparação acadêmica no ambiente privado.")
+        pth.validar_infraestrutura(
+            apenas_dtb_tdi=argumentos.dtb_tdi, fonte_projetos=argumentos.fonte_projetos
+        )
+        if pth.PROCESSED_DIR.is_dir():
+            for arquivo in pth.PROCESSED_DIR.iterdir():
+                conferir_caminho(arquivo)
+    except ValueError as erro:
+        parser.error(str(erro))
 
     print("\n========================================")
     print("PIPELINE DE INGESTÃO E PROCESSAMENTO")
     print("========================================\n")
-
-    pth.validar_infraestrutura(
-        apenas_dtb_tdi=argumentos.dtb_tdi, fonte_projetos=argumentos.fonte_projetos
-    )
 
     executar_pipeline(
         apenas_dtb_tdi=argumentos.dtb_tdi, fonte_projetos=argumentos.fonte_projetos

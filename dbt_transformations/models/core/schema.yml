@@ -1,6 +1,24 @@
 version: 2
 
 models:
+  - name: fato_projetos_ia_academico
+    description: "Fato restrito da reconciliação acadêmica, com uma linha por município e ano."
+    columns:
+      - name: sk_localidade
+        description: "Chave da dimensão de localidade."
+        tests:
+          - not_null
+      - name: sk_calendario
+        description: "Chave da dimensão de calendário."
+        tests:
+          - not_null
+      - name: ano
+        description: "Ano da aba de origem da planilha acadêmica."
+        tests:
+          - not_null
+      - name: projeto_registrado
+        description: "Estado reconciliado de presença, zero confirmado ou informação indeterminada."
+
   - name: dim_localidade
     description: |
       Dimensão de Localidade (Município).

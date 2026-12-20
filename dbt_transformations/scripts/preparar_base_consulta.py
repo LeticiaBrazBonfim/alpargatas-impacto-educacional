@@ -10,6 +10,7 @@ import duckdb
 from pandas import MultiIndex
 from pandas.testing import assert_frame_equal
 
+from config.ambientes import conferir_caminho, pertence_ao_ambiente
 from config.paths import (
     ANOS_EXTRATO_PUBLICO,
     ANOS_TDI,
@@ -236,6 +237,12 @@ def conferir_base(arquivo, tabelas, tipos):
 
 
 def preparar_base(execucao: Path, saida: Path) -> None:
+    for caminho in (execucao, saida):
+        conferir_caminho(caminho)
+        if pertence_ao_ambiente(caminho, "privado"):
+            raise ValueError(
+                "O pacote público exige origem e destino fora do ambiente privado."
+            )
     if saida.exists():
         raise FileExistsError(f"Use uma pasta de destino nova: {saida}.")
     core = execucao / "core.duckdb"
@@ -244,6 +251,8 @@ def preparar_base(execucao: Path, saida: Path) -> None:
         FILE_PROJETOS_PUBLICOS,
         *(execucao / "raw" / arquivo.name for arquivo in (FILE_DTB, *ARQUIVOS_TDI)),
     ]
+    for arquivo in entradas:
+        conferir_caminho(arquivo)
     hashes = {arquivo.name: sha256(arquivo) for arquivo in entradas}
     codigo = hashes_do_codigo()
     tabelas, tipos = ler_core(core)
@@ -300,5 +309,8 @@ if __name__ == "__main__":
         "--saida", type=Path, required=True, help="Nova pasta. O nome é a versão."
     )
     args = parser.parse_args()
-    preparar_base(args.execucao.resolve(), args.saida.resolve())
+    try:
+        preparar_base(args.execucao, args.saida)
+    except ValueError as erro:
+        parser.error(str(erro))
     print(f"Base de consulta validada em {args.saida.resolve()}")

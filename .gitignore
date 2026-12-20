@@ -22,6 +22,7 @@ data/work/
 !.env.example
 profiles.yml
 .venv/
+.runtime/
 venv/
 dbt-env/
 __pycache__/

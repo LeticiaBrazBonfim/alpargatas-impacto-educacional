@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Explore registros públicos de atuação e a trajetória da distorção idade-série por município.">
+  <title>Território e Educação | Instituto Alpargatas</title>
+  <link rel="stylesheet" href="/assets/estilo.css?v=2">
+  <script src="/assets/app.js?v=1" defer></script>
+</head>
+<body>
+  <a class="skip" href="#conteudo">Pular para o conteúdo</a>
+  <div class="layout">
+    <aside class="sidebar">
+      <div class="brand">
+        <span class="brand-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M3 5.5c4-1 7 .2 9 2.5 2-2.3 5-3.5 9-2.5v13c-4-1-7 .2-9 2.5-2-2.3-5-3.5-9-2.5zM12 8v13"/></svg>
+        </span>
+        <div><strong>Território</strong><span>e Educação</span></div>
+      </div>
+      <p class="nav-label">Explorar dados</p>
+      <nav aria-label="Visões da aplicação">
+        <button class="nav-item" data-visao="trajetoria" aria-current="page">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M3 19h18M5 15l5-6 4 3 7-8"/></svg>
+          Trajetória da TDI
+        </button>
+        <button class="nav-item" data-visao="presenca">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0z"/><circle cx="12" cy="10" r="2.5"/></svg>
+          Presença documentada
+        </button>
+      </nav>
+      <div class="sidebar-note"><span class="dot"></span> Projeto acadêmico independente</div>
+    </aside>
+    <main id="conteudo" tabindex="-1">
+      <div class="topline"><span>Observatório educacional</span><span class="badge">Dados públicos</span></div>
+      <header class="intro">
+        <p class="eyebrow">Instituto Alpargatas · Análise municipal</p>
+        <h1 id="titulo">Trajetória da distorção idade-série</h1>
+        <p id="descricao">Compare a taxa municipal com a mediana dos municípios da mesma UF, na mesma edição e etapa.</p>
+      </header>
+      <form id="filtros" class="card filter-card">
+        <h2>Filtros da análise</h2>
+        <div class="filters">
+          <label>UF<select id="uf" name="uf" required></select></label>
+          <label>Município<select id="municipio" name="municipio"></select></label>
+          <label>Ano de referência<select id="ano" name="ano"></select></label>
+          <label>Etapa do Ensino Fundamental<select id="etapa" name="etapa">
+            <option value="ANOS_FINAIS">Anos finais</option>
+            <option value="ANOS_INICIAIS">Anos iniciais</option>
+          </select></label>
+        </div>
+        <div class="filter-actions"><button type="submit" id="aplicar">Aplicar filtros</button></div>
+      </form>
+      <p id="status" role="status" aria-live="polite"></p>
+      <section id="trajetoria" aria-labelledby="titulo-trajetoria">
+        <div class="metrics" id="metricas"></div>
+        <div class="card chart-card">
+          <h2 id="titulo-trajetoria">Evolução anual da TDI</h2>
+          <p class="muted">Taxa de distorção idade-série em percentual de matrículas.</p>
+          <div class="legend"><span><i class="swatch municipal"></i> Município</span><span><i class="swatch referencia"></i> Mediana da UF</span></div>
+          <div id="grafico"></div>
+        </div>
+        <div class="card table-card">
+          <h2>Valores por edição</h2>
+          <div class="table-scroll"><table>
+            <thead><tr><th>Ano</th><th>Município</th><th>Mediana da UF</th><th>Diferença</th><th>Cobertura da UF</th></tr></thead>
+            <tbody id="serie"></tbody>
+          </table></div>
+        </div>
+      </section>
+      <section id="presenca" class="card table-card" aria-labelledby="titulo-presenca" hidden>
+        <h2 id="titulo-presenca">Presença documentada por município</h2>
+        <p class="muted">Cada registro indica uma evidência pública de atuação no município e ano. A etapa altera apenas a TDI exibida.</p>
+        <p id="resumo-presenca"></p>
+        <div class="table-scroll"><table>
+          <thead><tr><th>Município</th><th>Registro público</th><th>TDI</th><th>Fonte</th></tr></thead>
+          <tbody id="registros"></tbody>
+        </table></div>
+      </section>
+      <footer class="card sources">
+        <h2>Fontes e metodologia</h2>
+        <p>Fontes: <a href="https://www.gov.br/inep/pt-br/acesso-a-informacao/dados-abertos/indicadores-educacionais/taxas-de-distorcao-idade-serie">INEP · TDI</a>,
+          <a href="https://www.ibge.gov.br/geociencias/organizacao-do-territorio/divisao-regional/23701-divisao-territorial-brasileira.html">IBGE · DTB 2024</a> e
+          <a href="/assets/fontes-presenca.csv">extrato de presença com fontes</a>.</p>
+        <p>A mediana considera os municípios com taxa disponível na UF. Zero é um valor observado; ausência de registro público não comprova ausência de atuação. O extrato cobre 2020 a 2025. A comparação é descritiva e não estima o efeito dos projetos.</p>
+        <p class="muted">Projeto acadêmico independente, originado na disciplina de Análise de Dados da UFPB. Versão da base: <span id="versao">consultando</span>.</p>
+      </footer>
+    </main>
+  </div>
+</body>
+</html>

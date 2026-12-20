@@ -8,7 +8,14 @@ from subprocess import run
 from sys import executable
 from tempfile import mkdtemp
 
-from config.paths import ARQUIVOS_TDI, FILE_DTB, FILE_PROJETOS_PUBLICOS, PROJECT_ROOT
+from config.ambientes import AMBIENTES, conferir_caminho, configurar
+from config.paths import (
+    ARQUIVOS_TDI,
+    FILE_DTB,
+    FILE_PROJETOS_IA,
+    FILE_PROJETOS_PUBLICOS,
+    PROJECT_ROOT,
+)
 from perfil_cobertura import gravar_perfil
 from preparar_base_consulta import (
     conferir_base,
@@ -25,23 +32,29 @@ MODELOS_PUBLICOS = (
     "+fato_taxa_distorcao_municipio",
     "+fato_taxa_distorcao_rede_categoria",
 )
+FONTES = {
+    "publico": (FILE_DTB.name, *(arquivo.name for arquivo in ARQUIVOS_TDI)),
+    "privado": (FILE_DTB.name, FILE_PROJETOS_IA.name),
+}
 
 
-def executar_build(planilhas: Path, execucao: Path) -> None:
+def executar_build(planilhas: Path, execucao: Path, ambiente: str) -> None:
     raw = execucao / "raw"
     processed = execucao / "processed"
     perfil = execucao / "profile"
-    for pasta in (raw, processed, perfil):
+    temporarios = execucao / "tmp"
+    for pasta in (raw, processed, perfil, temporarios):
         pasta.mkdir()
-    for arquivo in (FILE_DTB, *ARQUIVOS_TDI):
-        copyfile(planilhas / arquivo.name, raw / arquivo.name)
+    for nome in FONTES[ambiente]:
+        copyfile(planilhas / nome, raw / nome)
     copyfile(PROJETO_DBT / "profiles.yml.example", perfil / "profiles.yml")
-    ambiente = {
+    variaveis = {
         chave: valor
         for chave, valor in environ.items()
         if not chave.upper().startswith("DBT_")
     }
-    ambiente.update(
+    variaveis.update(
+        DBT_AMBIENTE=ambiente,
         DBT_RAW_DIR=raw.as_posix(),
         DBT_PROCESSED_DIR=processed.as_posix(),
         DBT_DB_DEV_PATH=(execucao / "dev.duckdb").as_posix(),
@@ -49,17 +62,26 @@ def executar_build(planilhas: Path, execucao: Path) -> None:
         DBT_TARGET_PATH=(execucao / "target").as_posix(),
         DBT_LOG_PATH=(execucao / "logs").as_posix(),
         DBT_SEND_ANONYMOUS_USAGE_STATS="false",
+        TMP=str(temporarios),
+        TEMP=str(temporarios),
+        TMPDIR=str(temporarios),
     )
-    for modo in ("--dtb-tdi", "--projetos-publicos"):
+    modos, modelos = (
+        (("--dtb-tdi", "--projetos-publicos"), MODELOS_PUBLICOS)
+        if ambiente == "publico"
+        else (("--projetos-academicos",), ("+fato_projetos_ia_academico",))
+    )
+    for modo in modos:
         run(
-            [executable, str(PROJETO_DBT / "scripts/main.py"), modo],
+            [executable, "-B", str(PROJETO_DBT / "scripts/main.py"), modo],
             cwd=PROJECT_ROOT,
-            env=ambiente,
+            env=variaveis,
             check=True,
         )
     run(
         [
             executable,
+            "-B",
             "-c",
             "from dbt.cli.main import cli; cli()",
             "build",
@@ -73,10 +95,10 @@ def executar_build(planilhas: Path, execucao: Path) -> None:
             "--indirect-selection",
             "cautious",
             "--select",
-            *MODELOS_PUBLICOS,
+            *modelos,
         ],
         cwd=PROJECT_ROOT,
-        env=ambiente,
+        env=variaveis,
         check=True,
     )
     resultados = loads(
@@ -91,7 +113,7 @@ def executar_build(planilhas: Path, execucao: Path) -> None:
         )
 
 
-def versao_equivalente(controle: Path, candidata: Path) -> str | None:
+def caminho_versao_ativa(controle: Path) -> Path | None:
     if not controle.exists():
         return None
     versao = loads(controle.read_text(encoding="utf-8"))["versao"]
@@ -99,6 +121,15 @@ def versao_equivalente(controle: Path, candidata: Path) -> str | None:
         raise ValueError("O controle local tem um identificador de versão inválido.")
 
     ativa = controle.parent / "versoes" / versao
+    for caminho in (ativa, ativa / "manifesto.json", ativa / "consulta.duckdb"):
+        conferir_caminho(caminho)
+    return ativa
+
+
+def versao_equivalente(ativa: Path | None, candidata: Path) -> str | None:
+    if ativa is None:
+        return None
+    versao = ativa.name
     manifesto_ativo = loads((ativa / "manifesto.json").read_text(encoding="utf-8"))
     manifesto_novo = loads((candidata / "manifesto.json").read_text(encoding="utf-8"))
     banco_ativo = ativa / "consulta.duckdb"
@@ -130,16 +161,28 @@ def versao_equivalente(controle: Path, candidata: Path) -> str | None:
     return versao
 
 
-def atualizar(planilhas: Path, destino: Path) -> None:
-    destino.mkdir(parents=True, exist_ok=True)
+def atualizar(raiz: Path, ambiente: str) -> None:
+    planilhas, destino = configurar(raiz, ambiente, FONTES[ambiente])
     execucoes, versoes = destino / "execucoes", destino / "versoes"
-    execucoes.mkdir(exist_ok=True)
-    versoes.mkdir(exist_ok=True)
+    controle = destino / "atual.json"
+    if ambiente == "publico":
+        for caminho in (versoes, controle, FILE_PROJETOS_PUBLICOS):
+            conferir_caminho(caminho)
+        ativa = caminho_versao_ativa(controle)
+        hash_extrato = sha256(FILE_PROJETOS_PUBLICOS)
+        codigo = hashes_do_codigo()
+        versoes.mkdir(parents=True, exist_ok=True)
+    execucoes.mkdir(parents=True, exist_ok=True)
     execucao = Path(mkdtemp(prefix="build-", dir=execucoes))
     print(f"Pasta da execução: {execucao}", flush=True)
-    hash_extrato = sha256(FILE_PROJETOS_PUBLICOS)
-    codigo = hashes_do_codigo()
-    executar_build(planilhas, execucao)
+    executar_build(planilhas, execucao, ambiente)
+    if ambiente == "privado":
+        consulta = execucao / "consulta-academica.duckdb"
+        provisoria = execucao / "tmp" / consulta.name
+        copyfile(execucao / "core.duckdb", provisoria)
+        provisoria.replace(consulta)
+        print(f"Base acadêmica local para consulta em modo somente leitura: {consulta}")
+        return
     gravar_perfil(execucao, execucao / "qualidade")
 
     versao = f"consulta-site-{execucao.name.removeprefix('build-')}"
@@ -153,8 +196,7 @@ def atualizar(planilhas: Path, destino: Path) -> None:
             "O extrato público mudou entre a preparação e a geração da base."
         )
 
-    controle = destino / "atual.json"
-    equivalente = versao_equivalente(controle, candidata)
+    equivalente = versao_equivalente(ativa, candidata)
     if equivalente is not None:
         print(f"Versão ativa reaproveitada: {equivalente}")
         return
@@ -179,13 +221,19 @@ def atualizar(planilhas: Path, destino: Path) -> None:
 
 if __name__ == "__main__":
     parser = ArgumentParser(
-        description="Atualiza a base local do MVP a partir de fontes públicas."
+        description="Gera a base DuckDB no ambiente público ou acadêmico privado."
     )
     parser.add_argument(
-        "--planilhas", type=Path, required=True, help="Pasta com DTB e TDI."
+        "--ambiente",
+        choices=AMBIENTES,
+        required=True,
+        help="Recorte de fontes e destinos.",
     )
     parser.add_argument(
-        "--destino", type=Path, required=True, help="Pasta de versões locais."
+        "--raiz", type=Path, required=True, help="Pasta que contém publico/ e privado/."
     )
     args = parser.parse_args()
-    atualizar(args.planilhas.resolve(), args.destino.resolve())
+    try:
+        atualizar(args.raiz, args.ambiente)
+    except ValueError as erro:
+        parser.error(str(erro))

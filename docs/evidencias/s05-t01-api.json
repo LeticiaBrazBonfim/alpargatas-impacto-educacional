@@ -1,0 +1,31 @@
+{
+  "status": "aprovado",
+  "versao": "consulta-site-20261219-v1",
+  "ufs": 27,
+  "municipios_pb": 223,
+  "campina_grande_2025_anos_finais": {
+    "ano": 2025,
+    "taxa_distorcao": 24.7,
+    "mediana_uf": 20.6,
+    "municipios_com_tdi": 223,
+    "municipios_edicao": 223,
+    "diferenca_pp": 4.099999999999998,
+    "tem_linha_tdi": true,
+    "estado_tdi": "observada"
+  },
+  "serie_anos": 7,
+  "consulta_http_ms": 87.63,
+  "zero_jacare_dos_homens": {
+    "ano": 2025,
+    "etapa": "ANOS_FINAIS",
+    "taxa": 0
+  },
+  "presenca_sem_registro_e_fora_periodo": "aprovado",
+  "validacoes_http": {
+    "/api/analise?uf=PB&ano=2026&etapa=ANOS_FINAIS": 422,
+    "/api/analise?uf=PB&municipio=2703305&ano=2025&etapa=ANOS_FINAIS": 404,
+    "/api/analise?uf=PB&ano=2025&etapa=INVALIDA": 422,
+    "/assets/consulta.duckdb": 404,
+    "/assets/manifesto.json": 404
+  }
+}

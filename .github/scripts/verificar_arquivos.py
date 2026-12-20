@@ -1,0 +1,97 @@
+"""Reprova caminhos e tipos incompatíveis com a árvore pública de um PR."""
+
+from json import dumps
+from pathlib import PurePosixPath
+from subprocess import check_output
+
+
+EXTRATO_PUBLICO = "data/public/projetos_ia_presenca.csv"
+PASTAS_LOCAIS = {
+    ".venv",
+    "venv",
+    "dbt-env",
+    ".runtime",
+    "__pycache__",
+    "dbt_packages",
+    "target",
+    "logs",
+    "compiled",
+    ".vercel",
+    "privado",
+}
+EXTENSOES_RESTRITAS = {
+    ".xls",
+    ".xlsx",
+    ".xlsm",
+    ".xlsb",
+    ".ods",
+    ".parquet",
+    ".duckdb",
+    ".wal",
+    ".db",
+    ".sqlite",
+    ".sqlite3",
+    ".ipynb",
+    ".pdf",
+    ".zip",
+    ".7z",
+    ".rar",
+    ".tar",
+    ".gz",
+    ".pem",
+    ".key",
+    ".p12",
+    ".pfx",
+    ".pyc",
+}
+
+
+def regra(caminho: str, modo: str) -> str | None:
+    if modo not in {"100644", "100755"}:
+        return "Somente arquivos regulares podem ser versionados."
+    arquivo = PurePosixPath(caminho.casefold())
+    if arquivo.parts[0] == "data" and caminho != EXTRATO_PUBLICO:
+        return "A pasta data admite somente o extrato público revisado."
+    if set(arquivo.parts[:-1]) & PASTAS_LOCAIS or arquivo.parts[:2] == (
+        "aplicacao",
+        "pacote",
+    ):
+        return "Artefato local ou de publicação."
+    nome = arquivo.name
+    if nome in {"profiles.yml", ".git-credentials", ".netrc", ".pypirc"} or (
+        caminho != ".env.example"
+        and (nome == ".env" or nome.endswith(".env") or nome.startswith(".env."))
+    ):
+        return "Configuração local ou arquivo de credenciais."
+    if arquivo.suffix in EXTENSOES_RESTRITAS or nome.endswith(
+        (".db-wal", ".sqlite-wal", ".duckdb-wal")
+    ):
+        return "Tipo de arquivo fora da árvore pública revisada."
+    return None
+
+
+def main() -> int:
+    indice = check_output(["git", "ls-files", "--stage", "-z"])
+    entradas = indice.split(b"\0")[:-1]
+    if not entradas:
+        print("A verificação exige um índice Git com arquivos.")
+        return 1
+
+    falhas = 0
+    for entrada in entradas:
+        metadados, bruto = entrada.split(b"\t", 1)
+        modo = metadados.split()[0].decode("ascii")
+        caminho = bruto.decode("utf-8", errors="surrogateescape")
+        motivo = regra(caminho, modo)
+        if motivo:
+            # Mantém nomes com quebras de linha em uma única mensagem.
+            print(f"{motivo} {dumps(caminho)}")
+            falhas += 1
+    if falhas:
+        return 1
+    print(f"Arquivos versionados aprovados: {len(entradas)}.")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

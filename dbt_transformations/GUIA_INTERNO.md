@@ -18,7 +18,7 @@ flowchart LR
     H -->|Resposta JSON| G
 ```
 
-O pipeline público, a geração da base de consulta e a atualização em ambiente limpo foram validados localmente. O backend e a interface seguem na Sprint 05.
+O pipeline público, a geração da base de consulta e a atualização em ambiente limpo foram validados localmente. A aplicação da Sprint 05 está descrita na seção de execução abaixo.
 
 | Camada | Como funciona | Por que usar |
 | --- | --- | --- |
@@ -35,6 +35,37 @@ Ao aplicar filtros de UF, município, ano ou etapa, o navegador envia os valores
 O arquivo DuckDB ficará no ambiente do backend. O gerador da base seleciona explicitamente o recorte público, preserva chaves e grão e registra fontes, edições, cobertura e versão. A planilha original do Instituto fica na preparação local. [Gerar a base de consulta](#gerar-a-base-de-consulta-do-site).
 
 Com o fluxo funcional, medir separadamente o tempo da consulta SQL e o tempo da interação no site. Usar essas medições para decidir se há necessidade de otimizar as consultas ou a entrega dos resultados.
+
+### Aplicação da Sprint 05
+
+A pasta [aplicacao](../aplicacao/) contém a API FastAPI, as consultas parametrizadas e a interface HTML, CSS e JavaScript. Os cartões e as tabelas adaptam componentes HTML do [TailAdmin](https://github.com/TailAdmin/tailadmin-free-tailwind-dashboard-template); a licença está em [TAILADMIN-LICENSE.txt](../aplicacao/web/TAILADMIN-LICENSE.txt). O CSS local cobre os componentes utilizados, sem etapa de compilação.
+
+O padrão local usa `data/work/consulta-site-20261219-v1/consulta.duckdb` e o manifesto no mesmo diretório. Para outra versão, defina `ALPARGATAS_DUCKDB` com o caminho do banco e mantenha o manifesto correspondente ao lado. A API confere o SHA-256 antes da primeira consulta e abre o banco em modo somente leitura. O banco e o manifesto não são servidos como arquivos estáticos.
+
+Para preparar o ambiente com Python 3.12.10 e as versões fixadas, execute na raiz do projeto com `uv`:
+
+```powershell
+uv venv .venv --python 3.12.10
+uv pip install --python '.\.venv\Scripts\python.exe' -r requirements.txt -r aplicacao/requirements.txt
+```
+
+Para iniciar a aplicação, execute
+
+```powershell
+& '.\.venv\Scripts\python.exe' -m uvicorn app:app --app-dir aplicacao --host 127.0.0.1 --port 8000
+```
+
+Abra `http://127.0.0.1:8000`. A visão de trajetória mostra a série até o ano selecionado e a mediana da UF para cada edição e etapa. A visão de presença aceita todos os municípios da UF ou um município específico. O ano de 2019 está fora do extrato de presença; nos demais anos, ausência significa sem registro público. Uma TDI de zero continua sendo exibida como 0%.
+
+**Evidência da S05-T01** — A [validação da API](../docs/evidencias/s05-t01-api.json) conferiu Campina Grande, a série de sete anos, a presença, o zero observado em Jacaré dos Homens, a ausência de registro e os filtros inválidos. A [inspeção da interface](../docs/evidencias/s05-t01-interface.json) e as [capturas](../docs/imagens/) documentam a versão inicial. A verificação do site publicado conferiu a ordem de foco, o acionamento dos filtros por teclado, a troca de visão e o layout em 1.366, 390 e 320 px. O aceite anterior registrou acesso negado ao arquivo de bloqueio do runner em `.codex/local-quality/state` para `aplicacao/validar.py`.
+
+Para reproduzir a validação da API, execute `.\.venv\Scripts\python.exe aplicacao/validar.py` na raiz. O script inicia um servidor local temporário, confere as respostas e grava a evidência JSON.
+
+**Roteiro de validação:** selecionar PB, Campina Grande, 2025 e anos finais; conferir 24,7%, mediana de 20,6%, diferença de +4,1 p.p. e 223 municípios na referência. Conferir a presença e o link da fonte na visão correspondente. Verificar zero observado em Jacaré dos Homens, ano fora do extrato e município sem registro. Testar a navegação por Tab, os filtros em tela estreita e a tabela de valores. Na API, conferir rejeição de ano inválido e de município de outra UF e verificar que o banco não é acessível em `/assets`. Registrar os resultados e imagens reais antes de concluir a tarefa.
+
+A prova isolada de hospedagem na Vercel Hobby está registrada em `data/work/vercel-s05-t01-NKqQPC/aceite-vercel.json`. A aplicação completa usa o mesmo pacote de dados da prova. A verificação no domínio de produção confirmou acesso sem login, dados das duas visões e uma primeira medição do tempo de resposta do filtro no navegador. [Dashboard público](https://alpargatas-impacto-educacional.vercel.app/) · [Verificação da Sprint 05](../PLANO_MELHORIAS.md#verificação-da-implementação-em-20122026-utc).
+
+Na Vercel, a versão do Python está em [`.python-version`](../aplicacao/.python-version) e a configuração da função FastAPI em [`vercel.json`](../aplicacao/vercel.json). Para preparar um deploy por arquivos, use uma pasta isolada com esses dois arquivos, `app.py`, `requirements.txt`, `consultas/` e `web/` na raiz. Inclua o DuckDB validado em `pacote/consulta.duckdb` e um `pacote/manifesto.json` com `versao` e `sha256` da mesma versão. O banco fica disponível para a função em modo somente leitura. Após publicar, confira a página, os ativos, os filtros e a rejeição de uma tentativa de abrir o banco e o manifesto pela web.
 
 ### Arquivos de referência
 
@@ -94,7 +125,7 @@ A matriz registra o desenho atual. Localidade usa o código IBGE como chave de n
 
 ### Contratos de projetos
 
-**Reconciliação acadêmica local.** O pareamento usa nome normalizado e UF da DTB 2024, com verificação de unicidade no município e ano. O tratamento distingue presença, zero confirmado e presença indeterminada. A conferência de subtotais e campos de alcance fica na documentação interna de trabalho, junto às evidências da fonte acadêmica.
+**Reconciliação acadêmica local.** O pareamento usa nome normalizado e UF da DTB, com verificação de unicidade no município e ano. O tratamento distingue presença, zero confirmado e presença indeterminada. No ambiente privado, a view lê o Parquet reconciliado e o fato `core.fato_projetos_ia_academico` relaciona o estado às dimensões de localidade e calendário. A conferência de subtotais e campos de alcance permanece no relatório local de reconciliação.
 
 **Extrato de fontes abertas.** O [CSV público](../data/public/projetos_ia_presenca.csv) inventaria `municipio`, `sigla_uf`, `ano`, `fonte_url` e `evidencia`. Cada linha tem uma fonte aberta que situa a atividade no município e no ano. O ano descreve a atividade, que pode ter sido publicada depois. São registros pontuais de ações, formações e programas já documentados. O extrato cobre apenas os municípios e anos verificados.
 
@@ -104,7 +135,7 @@ A matriz registra o desenho atual. Localidade usa o código IBGE como chave de n
 | Staging público | `id_municipio`, `ano_competencia`, `fonte_url` |
 | Core | `sk_localidade`, `sk_calendario`, `ano`, `fonte_url`. Cada linha confirma presença registrada. |
 
-O fato público usa exclusivamente `projetos_ia_publicos.parquet`. O extrato acadêmico e o relatório de reconciliação são mantidos em pasta de trabalho de acesso restrito. As quantidades de projetos, escolas, instituições, beneficiados e percentuais ficam fora do fato de presença. Para ampliar o recorte, documentar o novo município e ano com uma evidência aberta ou a autorização aplicável ao agregado.
+O fato público usa exclusivamente `projetos_ia_publicos.parquet`. A saída acadêmica usa `projetos_ia_academico.parquet` e mantém o estado booleano, com nulo para presença indeterminada. As quantidades de projetos, escolas, instituições, beneficiados e percentuais ficam fora dos fatos de presença. Para ampliar o recorte público, documentar o novo município e ano com uma evidência aberta ou a autorização aplicável ao agregado.
 
 ### Pendências conhecidas do checkout
 
@@ -156,6 +187,7 @@ New-Item -ItemType Directory -Force -Path $perfil, "$execucao/raw", "$execucao/p
 Copy-Item -LiteralPath "$dbtProjeto/profiles.yml.example" -Destination "$perfil/profiles.yml"
 
 $env:DBT_RAW_DIR = "$execucao/raw".Replace('\','/')
+$env:DBT_AMBIENTE = 'publico'
 $env:DBT_PROCESSED_DIR = "$execucao/processed".Replace('\','/')
 $env:DBT_DB_DEV_PATH = "$execucao/dev.duckdb".Replace('\','/')
 $env:DBT_DB_PROD_PATH = "$execucao/core.duckdb".Replace('\','/')
@@ -189,6 +221,23 @@ Use a pasta de trabalho isolada e coloque em `raw/` o arquivo `DTB_relatorio_br_
 
 A preparação grava `dtb_municipios.parquet` e `taxa_distorcao.parquet`. A seleção do dbt inclui os dois fatos, seus modelos ancestrais e os testes cujas dependências estão todas selecionadas. O escopo usa somente fontes públicas e pode ser executado com DTB e TDI.
 
+### Validar os contratos com a fixture sintética
+
+Na raiz do projeto, use um Python com as [dependências do pipeline](../requirements.txt) e [da aplicação](../aplicacao/requirements.txt) já disponíveis.
+
+```powershell
+& $python -B 'dbt_transformations/tests/fixtures/validar.py'
+```
+
+Os três CSVs em [tests/fixtures](tests/fixtures/) representam as saídas da preparação, com cinco municípios fictícios em duas UFs e dados de 2019 e 2020. As URLs usam o domínio reservado `example.invalid`. O validador gera os Parquets e executa o `dbt build` com os modelos públicos. Depois, confere tipos, chaves, cardinalidade, grão e valores e chama as funções de consulta da aplicação com uma base DuckDB sintética. Cada execução gera os bancos, o log dbt e o `validacao.json` em uma pasta nova sob `data/work/`. A leitura das planilhas originais e o empacotamento público ficam no fluxo de atualização.
+
+| Caso sintético | Resultado esperado |
+| --- | --- |
+| Vila Alfa em 2019, PB | Presença fora do período. TDI de 20% e mediana de 30% nos anos iniciais. TDI de 40% e mediana de 50% nos anos finais. Duas taxas disponíveis em cada etapa. |
+| Vila Alfa em 2020, PB | Presença documentada. TDI de 0% e mediana de 10% nos anos iniciais. TDI de 30% e mediana de 50% nos anos finais. Três taxas disponíveis entre quatro registros em cada etapa. |
+| Vila Delta, PB | Em 2020, sem registro de presença e com linha de TDI indisponível. Em 2019, fora do período de presença e sem linha de TDI. |
+| Outra UF e recorte complementar | Vila Epsilon pertence a MG. O recorte urbano municipal de Vila Alfa fica no fato detalhado. Ambos ficam fora da mediana do total municipal da PB. |
+
 ### Preparar os projetos e executar o build público
 
 Na execução pública, coloque a DTB em `raw/` e execute o modo de projetos públicos. O leitor usa a DTB e o CSV versionável em `data/public/`. Para validar o MVP completo de dados, deixe também as sete planilhas de TDI e prepare as duas fontes antes de executar o build.
@@ -201,7 +250,7 @@ Na execução pública, coloque a DTB em `raw/` e execute o modo de projetos pú
 
 Para construir apenas os projetos, execute o primeiro comando Python e use `--select '+fato_projetos_ia'` no build. A preparação exige somente a DTB entre as planilhas de `raw/`.
 
-Para reproduzir a conferência acadêmica, use outra pasta de trabalho para `DBT_PROCESSED_DIR` e aponte `DBT_RAW_DIR` para a DTB e para a cópia autorizada de `projetos_IA_2020-2025.xlsx`. Execute `& $python "$dbtProjeto/scripts/main.py" --projetos-academicos`. A execução escreve `projetos_ia_academico.parquet`, `reconciliacao_projetos_ia.json` e a DTB em Parquet. O comando acadêmico tem finalidade de conferência local.
+Para reproduzir a conferência acadêmica e materializar a base local, use o [comando do ambiente privado](#gerar-a-base-por-ambiente).
 
 ### Medir cobertura e perdas
 
@@ -265,7 +314,7 @@ Para conferir a cobertura da TDI na referência, divida `municipios_com_tdi` por
 
 ### Comandos do fluxo completo
 
-O comando Python sem argumentos prepara as 11 planilhas para uso local e gera a saída acadêmica de projetos. O build dbt completo permanece indisponível até conciliar os contratos de IDEB e PIB e preparar o extrato público. Use a seleção do build público para o MVP.
+O preparo histórico das 11 planilhas pertence ao diagnóstico acadêmico. Para executá-lo manualmente, use `DBT_AMBIENTE=privado` e os diretórios irmãos `raw/` e `processed/` em uma execução sob `privado/base/execucoes/`. O build dbt completo depende da conciliação dos contratos de IDEB e PIB. O comando por ambiente seleciona apenas os modelos que fazem parte de cada base de consulta.
 
 | Comando na mesma sessão | Uso e condição |
 | --- | --- |
@@ -406,18 +455,39 @@ Os registros estão em `data/work/revisao-s04-A6t4dP/`. Consulte `aceite.json`, 
 
 ## Atualização e publicação
 
-### Atualizar a base de consulta em ambiente limpo
+### Gerar a base por ambiente
 
-A execução usa Python 3.12 com as versões do [requirements.txt](../requirements.txt), as oito planilhas públicas de DTB e TDI e o [extrato público de projetos](../data/public/projetos_ia_presenca.csv) do checkout. Na raiz do projeto, aponte `$python` para o interpretador desse ambiente e indique a pasta das planilhas públicas.
+Use Python 3.12 com as versões de [requirements.txt](../requirements.txt). Na raiz do projeto, aponte `$python` para esse interpretador. Escolha uma raiz de dados de trabalho fora dos arquivos versionados. Coloque somente os arquivos esperados na pasta `entradas/` do ambiente escolhido.
+
+| Caminho sob a raiz | Ambiente público | Ambiente privado |
+| --- | --- | --- |
+| `<ambiente>/entradas/` | `DTB_relatorio_br_municipios_2024.xls` e `TDI_MUNICIPIOS_<ano>.xlsx` de 2019 a 2025. O CSV aberto vem de `data/public/` do checkout. | `DTB_relatorio_br_municipios_2024.xls` e `projetos_IA_2020-2025.xlsx`. Use entradas sintéticas no ensaio. |
+| `<ambiente>/base/execucoes/<execução>/` | Cópia de entradas em `raw/`, Parquets em `processed/`, staging em `dev.duckdb` e core em `core.duckdb`. | Mesma estrutura em `privado/`, com relatório de reconciliação em `processed/`. |
+| Base de consulta | `publico/base/versoes/<versão>/consulta.duckdb`, identificada em `publico/base/atual.json`. | `privado/base/execucoes/<execução>/consulta-academica.duckdb`, com o fato reconciliado e duas dimensões. |
 
 ```powershell
-$planilhas = 'C:/caminho/das/planilhas-publicas'
-$destino = Join-Path (Get-Location).Path 'data/work/base-site'
-& $python 'dbt_transformations/scripts/atualizar_base_consulta.py' --planilhas $planilhas --destino $destino
+$raiz = Join-Path (Get-Location).Path 'data/work/ambientes'
+& $python -B 'dbt_transformations/scripts/atualizar_base_consulta.py' --raiz $raiz --ambiente publico
 if ($LASTEXITCODE -ne 0) { throw 'A atualização falhou. Consulte o log da execução.' }
+$destino = Join-Path $raiz 'publico/base'
 $ativa = Get-Content -LiteralPath (Join-Path $destino 'atual.json') -Encoding UTF8 -Raw | ConvertFrom-Json
 $banco = Join-Path $destino $ativa.banco
 ```
+
+Para o ensaio acadêmico, prepare as duas entradas sintéticas em `privado/entradas/` sob a raiz escolhida para o teste.
+
+```powershell
+& $python -B 'dbt_transformations/scripts/atualizar_base_consulta.py' --raiz $raiz --ambiente privado
+if ($LASTEXITCODE -ne 0) { throw 'A execução acadêmica falhou. Consulte o log da execução.' }
+```
+
+O comando informa o caminho de `consulta-academica.duckdb`. Abra o arquivo localmente com `duckdb.connect(caminho, read_only=True)` usando uma conta com acesso de leitura. O processo precisa de leitura em `entradas/` e de escrita em `base/`. O consumidor precisa somente de leitura no pacote de consulta. As permissões do sistema de arquivos são administradas por identidade e herdadas da pasta do ambiente. Concessão, revogação e uso de dados institucionais reais seguem as etapas da Sprint 09.
+
+Os argumentos `--raiz` e `--ambiente` substituem `--planilhas` e `--destino`. O comando deriva os destinos, valida a lista de entradas e rejeita caminhos redirecionados por links ou junções antes de criar a execução. Cada build usa seu próprio perfil e substitui as variáveis dbt herdadas pelas da execução. Os modelos acadêmicos ficam habilitados apenas no ambiente privado. O empacotador público rejeita entradas e destinos dentro da pasta privada.
+
+### Atualizar a base de consulta em ambiente limpo
+
+Use o [comando do ambiente público](#gerar-a-base-por-ambiente).
 
 Cada atualização cria uma pasta nova em `execucoes/` e copia apenas as planilhas públicas esperadas e o perfil dbt de exemplo. O processo define caminhos próprios para os Parquets, o staging, o core, os logs e o manifesto do dbt. Depois do build público, o atualizador compara chaves e valores da fonte, Parquet, staging e core. Confere edição, código e UF, cobertura municipal e faixa das taxas, inclusive nos recortes complementares. Para a DTB 2024, o único código esperado fora do universo municipal das edições de 2019 a 2024 é Boa Esperança do Norte. Revise a exceção com a fonte oficial quando trocar a edição territorial. Consulte `qualidade/`, `logs/dbt.log` e `target/run_results.json` da execução. A candidata segue para o [gerador](scripts/preparar_base_consulta.py) após a aprovação.
 
@@ -425,6 +495,36 @@ O [atualizador](scripts/atualizar_base_consulta.py) compara os arquivos de orige
 
 Para repetir a conferência de falha, faça uma cópia das planilhas em outra pasta. Na edição de TDI de 2025, altere `F11` de `Urbana` para `Total` na aba `MUNICIPIO`. Na edição usada na validação, isso duplica o recorte `TOTAL/TOTAL` de Alta Floresta D'Oeste (RO). Execute o atualizador com a cópia, apontando para o mesmo destino local já validado. Confira a reprovação do teste de unicidade e compare `atual.json` e o hash do banco ativo antes e depois.
 
+### Reconciliar as duas visões públicas
+
+Em uma cópia isolada da candidata, gere a base com o [comando do ambiente público](#gerar-a-base-por-ambiente). Use as mesmas edições e o mesmo CSV da versão de referência. Com `$banco` resolvido a partir do `atual.json` da execução, rode a suíte HTTP dentro da candidata. O validador inicia uma API local e grava seu JSON em `docs/evidencias/` na própria cópia.
+
+```powershell
+$env:ALPARGATAS_DUCKDB = $banco
+& $python -B 'aplicacao/validar.py'
+```
+
+Compare o esquema e os valores por chave das quatro tabelas com a versão de referência. Na visão de presença, confronte município, ano e URL com o extrato aberto nas duas etapas. Na trajetória, confira as sete edições e compare TDI, mediana e cobertura estadual com o fato municipal. Use os casos de zero observado, taxa indisponível, ausência de registro, ano fora do extrato e filtros inválidos para verificar os estados e códigos HTTP.
+
+Registre o tempo total da atualização e o tempo do dbt separadamente. Para capacidade local, registre o tamanho final da pasta `base/` e do DuckDB de consulta, além do pico amostrado de memória residente do processo de atualização e seus filhos. Os tempos HTTP usam chamadas locais e variam com o hardware e a concorrência. [Evidências da Sprint 07](../PLANO_MELHORIAS.md#s07-t03--reconciliar-as-duas-visões-públicas).
+
+### Validar pull requests
+
+O [workflow de PR](../.github/workflows/validar-pr.yml) executa em Ubuntu 24.04 com Python 3.12. O token recebe `contents: read` e o checkout desativa a persistência da credencial. As duas Actions usadas estão fixadas por SHA. [Sintaxe de permissões](https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax#permissions) · [Uso seguro de Actions](https://docs.github.com/en/actions/reference/security/secure-use).
+
+O [verificador](../.github/scripts/verificar_arquivos.py) lê os caminhos e modos do índice Git antes da instalação das dependências. A regra de `data/` admite apenas o CSV público revisado. A checagem também rejeita arquivos de ambiente e perfis locais, bancos, planilhas, notebooks, arquivos compactados, chaves, diretórios de build e entradas Git que redirecionem para outros arquivos ou repositórios. Em caso de reprovação, o log identifica o caminho e a regra sem ler o conteúdo. A verificação incide sobre toda a árvore que o PR produziria. O PR de validação precisa ter uma base compatível com a candidata da refatoração.
+
+Após essa checagem, o runner instala as bibliotecas necessárias à fixture com as restrições dos arquivos de dependências existentes e executa a [validação sintética](#validar-os-contratos-com-a-fixture-sintética). Para reproduzir os testes com as dependências já disponíveis, execute os comandos abaixo numa cópia Git da candidata.
+
+```powershell
+& $python -B '.github/scripts/verificar_arquivos.py'
+if ($LASTEXITCODE -ne 0) { throw 'A árvore contém arquivos proibidos.' }
+& $python -B 'dbt_transformations/tests/fixtures/validar.py'
+if ($LASTEXITCODE -ne 0) { throw 'Os contratos da fixture falharam.' }
+```
+
+A proteção nativa contra push de segredos é administrada nas configurações de segurança do repositório. A checagem por caminhos acontece no CI do PR. [Configuração de push protection](https://docs.github.com/en/code-security/how-tos/secure-your-secrets/prevent-future-leaks/enable-push-protection).
+
 ### Evolução e publicação
 - **Evolução por APIs:** substituir a obtenção manual de uma fonte por uma API governamental quando o endpoint cobrir o mesmo recorte, oferecer estabilidade e permitir reconciliação com a publicação de referência. A ingestão automatizada preserva o contrato que a transformação e a interface consomem. Agendamento só entra com frequência de atualização, evidência de benefício e forma simples de detectar falhas.
-- **Publicação do site.** A revisão das referências públicas e dos materiais históricos da entrega acadêmica condiciona o deploy do MVP. Revisar a autorização, os derivados, os anexos da release e a hospedagem histórica antes do deploy. O protótipo interno do Sprint 05 usa somente a versão do DuckDB validada para o MVP.
+- **Publicação do site.** A primeira publicação usa a versão do DuckDB validada para o MVP. A autora autorizou manter os materiais históricos da entrega acadêmica disponíveis. Para atualizar a aplicação, valide a nova versão da base e confira as respostas no domínio publicado.

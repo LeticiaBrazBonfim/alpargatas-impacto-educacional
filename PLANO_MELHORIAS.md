@@ -14,7 +14,7 @@ A primeira versão responde **onde e quando há presença documentada do Institu
 
 ## Kanban e definição de conclusão
 
-O quadro usa **A fazer**, **Fazendo**, **Em validação**, **Finalizado** e **Impedimentos**. Tarefas marcadas como **Planejada** pertencem ao backlog de sprints posteriores. Os Sprints 01 a 04 entregaram o recorte público da base de dados. O aceite da trilha local da Sprint 04 inclui os ajustes pós-auditoria. O tratamento das referências públicas históricas condiciona a publicação.
+O quadro usa **A fazer**, **Fazendo**, **Em validação**, **Finalizado** e **Impedimentos**. Tarefas marcadas como **Planejada** pertencem ao backlog de sprints posteriores. Os Sprints 01 a 04 entregaram o recorte público da base de dados. O aceite da trilha local da Sprint 04 inclui os ajustes pós-auditoria. A autora autorizou a publicação da aplicação e a manutenção dos materiais históricos disponíveis.
 
 Uma tarefa só vai para **Finalizado** com critérios verificados, evidência registrada e documentação afetada atualizada. Ajustar README, guia, descrições dos modelos ou plano na mesma tarefa que muda a execução, o método, a interface ou a estrutura. Registre a referência ou o resultado de cada validação no quadro. O Git remoto só recebe mudanças quando a publicação correspondente estiver autorizada.
 
@@ -58,25 +58,76 @@ Uma tarefa só vai para **Finalizado** com critérios verificados, evidência re
 | S04-T02 · Verificar atualização em ambiente limpo | Encadear preparação, testes e geração da base de consulta com configuração local simples. Executar a partir de diretório limpo. Comparar repetição com entradas equivalentes e simular falha de validação. | S04-T01. | Roteiro reproduzível sem depender do perfil pessoal da autora ou da planilha institucional original. Dados equivalentes geram resultados equivalentes. Uma falha preserva a última versão válida. | Finalizado | Duas execuções em destinos novos aprovaram 52 testes dbt cada e reproduziram os três Parquets, as quatro tabelas e as 77.982 linhas da trajetória. A repetição reaproveitou a versão ativa. Na simulação, o teste de unicidade da TDI reprovou a entrada e o banco ativo permaneceu consultável. [Roteiro](dbt_transformations/GUIA_INTERNO.md#atualizar-a-base-de-consulta-em-ambiente-limpo) · [Evidências](dbt_transformations/GUIA_INTERNO.md#evidência-de-execução-da-s04-t02). |
 | S04-T03 · Corrigir os pontos de aceite da auditoria | Reconciliar fontes antes da ativação, identificar a origem e o código da versão e fechar o contrato do MVP. | S04-T01 e S04-T02. | Entradas válidas reproduzem o recorte. Uma divergência territorial reprova a etapa de qualidade. O contrato expõe presença por município e ano. | Finalizado localmente | 52 testes dbt aprovados, zero divergências entre camadas, 77.982 linhas de trajetória e 98 linhas da amostra histórica conciliadas. Uma UF incompatível foi rejeitada. [Evidências](dbt_transformations/GUIA_INTERNO.md#evidência-dos-ajustes-pós-auditoria) |
 
-## Sprint 05 — Aplicação e validação do case · planejada
+## Sprint 05 — Aplicação e validação do case · em validação
 
 **Entrega:** aplicação web com filtros que consultam o DuckDB pelo backend, com documentação e evidências de reprodução.
 
 | ID e tarefa | Objetivo e trabalho | Dependências | Critério de aceitação | Status | Evidência esperada |
 | --- | --- | --- | --- | --- | --- |
-| S05-T01 · Entregar as duas visões do MVP | Implementar a interface e o backend. Os filtros de UF, município, ano e etapa alimentam consultas SQL parametrizadas aos fatos e dimensões. Incluir autoria acadêmica, fontes e estados de ausência. | S04-T01, S04-T02, S04-T03 e stack da aplicação definida. | Filtros consultam o DuckDB em modo somente leitura. Valores da interface conciliados com a base de consulta. Leitura em telas estreitas e por teclado. | Planejada | Roteiro de validação e imagens reais para o README. |
-| S05-T02 · Validar a entrega e publicar quando autorizado | Conferir execução, dados divulgados e histórico de referências. Com o fluxo funcional, medir o tempo do SQL e a resposta dos filtros no site antes de decidir sobre otimizações. Escolher hospedagem para o backend e validar o acesso após publicação autorizada. | S05-T01. Autorização de publicação e recorte divulgável conferidos. | Reprodução em checkout limpo, documentação vinculada à versão verificável, tempos registrados e exposição limitada ao recorte autorizado. Se houver deploy, acesso e dados conferidos na URL publicada. | Planejada | Evidências da reprodução, medições, revisão de exposição e URL se publicada. |
+| S05-T01 · Entregar as duas visões do MVP | Implementar a interface e o backend. Os filtros de UF, município, ano e etapa alimentam consultas SQL parametrizadas aos fatos e dimensões. Incluir autoria acadêmica, fontes e estados de ausência. | S04-T01, S04-T02, S04-T03 e stack da aplicação definida. | Filtros consultam o DuckDB em modo somente leitura. Valores da interface conciliados com a base de consulta. Leitura em telas estreitas e por teclado. | Em validação | API, navegação por teclado e medidas do layout estreito aprovadas no teste de produção. O aceite anterior ainda registra bloqueio do runner para `aplicacao/validar.py`. [Roteiro](dbt_transformations/GUIA_INTERNO.md#aplicação-da-sprint-05) |
+| S05-T02 · Validar a entrega e publicar quando autorizado | Conferir execução, dados divulgados e histórico de referências. Com o fluxo funcional, medir o tempo do SQL e a resposta dos filtros no site antes de decidir sobre otimizações. Escolher hospedagem para o backend e validar o acesso após publicação autorizada. | S05-T01. Autorização de publicação e recorte divulgável conferidos. | Reprodução em checkout limpo, documentação vinculada à versão verificável, tempos registrados e exposição limitada ao recorte autorizado. Se houver deploy, acesso e dados conferidos na URL publicada. | Em validação | Aplicação publicada e testada sem login na Vercel. API reproduzida em pacote isolado. Tempos locais e primeira medida em navegador registrados. A reprodução a partir de uma referência Git publicada segue pendente. [Dashboard](https://alpargatas-impacto-educacional.vercel.app/) |
 
 A validação final e a documentação de portfólio foram incorporadas às tarefas de entrega, incluindo S05-T02. A antiga Sprint 06 concentrava trabalho que agora é verificado em cada tarefa.
+
+### Verificação da implementação em 20/12/2026 (UTC)
+
+- A API executou em cópia isolada da aplicação com a base `consulta-site-_va2lgwi`. Passaram os testes de filtros, série histórica, estados de ausência e acesso aos arquivos públicos. As 13 presenças e suas URLs coincidiram com o extrato nas duas etapas. O caso de Campina Grande em 2025, anos finais, retornou TDI de 24,7%, mediana estadual de 20,6% e diferença de +4,1 p.p., com 223 municípios na referência. Em 20 requisições HTTP locais desse caso, a mediana foi de 103 ms e o percentil 95 foi de 118 ms.
+- O JavaScript reproduziu o problema do filtro vazio, que mantinha os valores do município anterior na trajetória. A opção `Todos os municípios` passou a aparecer apenas na visão de presença. O teste com DOM simulado conferiu a seleção inicial, a troca de UF e a alternância entre as visões.
+- O piloto de hospedagem respondeu com HTTP 200 antes do deploy da aplicação completa. A revisão confirmou a planilha de origem do Instituto na branch pública `master` e os dois PDFs históricos na release acadêmica `v1.0.0`. A autora autorizou a continuidade da disponibilidade desses materiais e a publicação do dashboard.
+- Na URL de produção, a página e as consultas responderam sem login. Os ativos responderam com HTTP 200 e o CSV exposto manteve 13 registros. A API retornou 27 UFs, sete edições para Campina Grande e, na visão de presença da PB em 2025, 223 municípios com um registro documentado. O endpoint de Campina Grande registrou 79 ms no cabeçalho `Server-Timing` em uma verificação de produção. As tentativas de obter o banco em `/assets` e o manifesto em `/pacote` receberam HTTP 404. [Dashboard](https://alpargatas-impacto-educacional.vercel.app/)
+- O teste automatizado em Chromium acessou o deploy `dpl_B8igiLTcv7yoe5g2SbWzp5zuwQj3`, conferiu a ordem de foco, o link de pular para o conteúdo, o acionamento do formulário e a troca de visão pelo teclado. O layout foi medido em 1.366, 390 e 320 px, com rolagem horizontal contida na tabela de presença. A correção aumentou os rótulos do gráfico de 4,8 para 10,7 px na largura de 320 px. A mudança para anos iniciais levou 479 ms entre o acionamento do filtro e a detecção dos valores exibidos, em uma medição.
 
 ## Impedimentos e próxima ação
 
 | Tarefa | Ponto a resolver | Como avançar |
 | --- | --- | --- |
 | Alcance municipal consolidado | A cobertura pública é de presença documentada. As contagens disponíveis descrevem ações específicas, com universos próprios. | Consolidar contagens somente quando houver inventário comparável e deduplicado. Calcular percentuais quando for possível confirmar o denominador do mesmo recorte. |
-| S05-T02 · Publicação | A revisão de autorização para os materiais históricos, anexos da release e site anterior está pendente. | Definir e autorizar o tratamento do histórico antes do deploy. Conferir as respostas e os artefatos do novo backend no recorte divulgado. |
+| S05-T01 · Runner de qualidade | O aceite anterior registra bloqueio de acesso ao lock do runner para o script de validação. | Reexecutar a versão atual do script quando o ambiente permitir. |
 
-**Próxima tarefa** — S05-T01 · Entregar as visões de presença documentada e trajetória com filtros no ambiente interno. Usar a versão validada do pacote DuckDB em modo somente leitura. A publicação depende da S05-T02.
+**Próxima ação** — Reconciliar e validar a candidata da branch de refatoração na Sprint 06.
+
+## Sprint 06 — Reconciliação da próxima versão
+
+A candidata reúne a aplicação e o pipeline de fontes abertas da branch de refatoração. A planilha acadêmica, os derivados privados, os bancos locais e os perfis reais ficam fora do repositório público. A entrega acadêmica `v1.0.0` segue disponível na sua referência original.
+
+### Sprint 07 — Ambiente público e privado reproduzíveis · finalizada localmente
+
+**Entrega:** duas execuções isoladas pelo mesmo código e uma demonstração sintética para testes. Estimativa de 2 a 3 dias úteis.
+
+| ID e tarefa | Trabalho | Dependências | Critério de aceitação |
+| --- | --- | --- | --- |
+| S07-T01 · Configurar fontes e destinos por ambiente | Reaproveitar a preparação pública e a reconciliação privada. Tornar explícitos diretório de entrada, staging, core, base de consulta e permissões. Rejeitar configuração que misture ambientes. | S06-T03. | Execução pública parte de diretório limpo sem fonte privada. Execução privada de teste usa insumos sintéticos e grava somente em caminhos privados. Uma tentativa deliberada de cruzar caminhos falha antes da escrita. |
+| S07-T02 · Criar fixture sintética e validar contratos | Incluir exemplos pequenos que exercitem as chaves IBGE, as duas etapas, municípios com e sem presença, zero, indisponibilidade, fora de período e referência da UF. | S07-T01. | A fixture independe de registros reais. Testes verificam tipos, chaves, cardinalidade, grão e valores esperados de TDI e mediana. |
+| S07-T03 · Reconciliar as duas visões públicas | Reexecutar geração da base por `dbt build` e os testes da API a partir da candidata. Medir tempos, disco e memória. Documentar versão e resultados. | S07-T01 e S07-T02. | Contratos conservam 13 presenças e a série 2019–2025 para as entradas de referência. Campina Grande em 2025, anos finais, permanece com TDI de 24,7%, mediana de 20,6% e 223 municípios de referência. Zeros, ausências e filtros inválidos conferidos. |
+
+#### S07-T03 — Reconciliar as duas visões públicas
+
+A candidata gerou a base de consulta com 52 testes dbt aprovados e 13 presenças documentadas. As quatro tabelas de consulta coincidiram com a referência pública. Em Campina Grande, nos anos finais de 2025, a API retornou TDI de 24,7%, mediana de 20,6% e 223 municípios com taxa. A fixture da S07-T02 reproduz os contratos das duas visões sem dados reais. [Guia de validação](dbt_transformations/GUIA_INTERNO.md#reconciliar-as-duas-visões-públicas).
+
+### Sprint 08 — CI e publicação pública verificável · em execução
+
+**Entrega:** código e dashboard públicos com pacote reproduzível e trilha de rollback. Estimativa de 2 a 3 dias úteis.
+
+| ID e tarefa | Trabalho | Dependências | Critério de aceitação |
+| --- | --- | --- | --- |
+| S08-T01 · Validar PR com dados sintéticos | Criar workflow leve no runner padrão com permissões de leitura, validações de contratos, dbt/API no recorte de teste e controles de arquivos proibidos. Habilitar proteção contra envio de segredos onde disponível. | S07-T02 e autorização para configuração/publicação do workflow. | PR com fixture passa sem credenciais privadas. Ensaio com marcador fictício de dado restrito falha e o log exibe só o caminho ou a regra. |
+| S08-T02 · Preparar pacote público e declaração de dados | Gerar pacote em diretório separado, com arquivo DuckDB validado, manifesto e lista permitida. Registrar a Declaração de disponibilidade no README e atualizar o guia. | S07-T03 e fontes aprovadas. | A base pública corresponde ao manifesto e ao código. A validação rejeita um pacote sem procedência pública. README e guia documentam o acesso às fontes, os limites e a atualização. |
+| S08-T03 · Publicar a versão autorizada e fechar aceite S05 | Validar a referência limpa, publicar o código aprovado e promover o pacote na Vercel. Conferir as duas visões, HTTPS, filtros, teclado, telas estreitas e tempos. Testar retorno à versão anterior. | S08-T01, S08-T02 e autorização para GitHub/Vercel. | URL pública com as respostas reconciliadas. Banco e manifesto fora das rotas estáticas. SHA, versão e resultados registrados. Bloqueio anterior do runner em S05-T01 resolvido ou registrado como pendência com causa e evidência. |
+
+#### S08-T01 — Validar PR com dados sintéticos
+
+A validação usa Python 3.12, acessos de leitura e entradas sintéticas. O ensaio local aprovou os 52 testes dbt e as consultas da aplicação. O verificador registrou apenas caminhos e regras ao rejeitar quatro marcadores fictícios. [Workflow](.github/workflows/validar-pr.yml) · [Guia](dbt_transformations/GUIA_INTERNO.md#validar-pull-requests).
+
+### Sprint 09 — Operação do ambiente privado · proposta
+
+**Entrega:** acesso e atualização privados com rotina de revogação e restauração comprovadas. Estimativa de 1 a 2 dias úteis, além de autorização para dados reais.
+
+| ID e tarefa | Trabalho | Dependências | Critério de aceitação |
+| --- | --- | --- | --- |
+| S09-T01 · Implantar acesso privado e testar revogação | Configurar pasta, backup e acesso por identidade para pessoas autorizadas. Se R2 for aprovado, confirmar cobrança e fazer o primeiro teste com objeto sintético, usando bucket privado e escopo mínimo. | S07-T01 e aprovações de acesso e custos aplicáveis. | Acesso autorizado funciona e acesso anônimo ou revogado falha. O ambiente público opera sem as credenciais privadas. O orçamento e o teste de restauração estão documentados. |
+| S09-T02 · Validar processamento institucional e operação | Executar com as entradas e destinos autorizados. Se aprovado para dados reais, copiar ao R2 somente os originais classificados para esse destino e testar a restauração em pasta privada. Validar os fatos no grão aprovado e simular falha de atualização. | S09-T01 e autorização sobre os dados. Transferência externa depende de autorização específica da instituição. | Cópia e restauração, quando autorizadas, têm hashes conferidos. Manifesto e evidência ficam no ambiente privado. A atualização inválida preserva a versão aprovada. Guia registra atualização, concessão, revogação e restauração. |
+
+**Ordem de execução.** Avançar pela S06-T03 e usar a candidata conferida nas Sprints 07 a 09. O teste sintético pode avançar enquanto se aguarda autorização para o R2 ou para dados reais. As estimativas somam 6 a 10 dias úteis de trabalho e excluem o tempo de aprovação.
 
 ## Evoluções futuras
 
