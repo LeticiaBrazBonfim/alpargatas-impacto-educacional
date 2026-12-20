@@ -118,6 +118,8 @@ A candidata gerou a base de consulta com 52 testes dbt aprovados e 13 presenças
 
 A validação usa Python 3.12, acessos de leitura e entradas sintéticas. O ensaio local aprovou os 52 testes dbt e as consultas da aplicação. O verificador registrou apenas caminhos e regras ao rejeitar quatro marcadores fictícios. [Workflow](.github/workflows/validar-pr.yml) · [Guia](dbt_transformations/GUIA_INTERNO.md#validar-pull-requests).
 
+**Aceite no GitHub em 20/12/2026.** O PR #3 executou a fixture no runner Ubuntu e aprovou 72 arquivos, 52 testes dbt e as consultas de presença e trajetória. A proteção nativa contra envio de segredos foi confirmada como ativa no repositório. [Pull request](https://github.com/LeticiaBrazBonfim/cdn-alpargatas-evasao-escolar/pull/3) · [Execução do workflow](https://github.com/LeticiaBrazBonfim/cdn-alpargatas-evasao-escolar/actions/runs/50691795930).
+
 ### Sprint 09 — Operação do ambiente privado · proposta
 
 **Entrega:** acesso e atualização privados com rotina de revogação e restauração comprovadas. Estimativa de 1 a 2 dias úteis, além de autorização para dados reais.
