@@ -1,0 +1,32 @@
+{
+  "arquivos_pacote": ["consulta.duckdb", "manifesto.json"],
+  "fontes": [
+    {
+      "origem": "IBGE — Divisão Territorial Brasileira de 2024",
+      "acesso": "https://www.ibge.gov.br/geociencias/organizacao-do-territorio/divisao-regional/23701-divisao-territorial-brasileira.html",
+      "sha256": {
+        "DTB_relatorio_br_municipios_2024.xls": "aebc26d3f76963923b87fa24a9d84bd95ffbed021d4eafc9eada14130e34f3f3"
+      }
+    },
+    {
+      "origem": "INEP — Taxas municipais de distorção idade-série de 2019 a 2025",
+      "acesso": "https://www.gov.br/inep/pt-br/acesso-a-informacao/dados-abertos/indicadores-educacionais/taxas-de-distorcao-idade-serie",
+      "sha256": {
+        "TDI_MUNICIPIOS_2019.xlsx": "f730a99ba88cfd875fe729c73995b5edde676a9a58b6c0c4705b4c4dc5d0f0d9",
+        "TDI_MUNICIPIOS_2020.xlsx": "79a57ec56c4cc232d31a5230d88e7d42d94ef181fd2b884979ef59c317af72f7",
+        "TDI_MUNICIPIOS_2021.xlsx": "625c704f90027e99c2b482f51729664565c512a352ddc846158c1f8deb669195",
+        "TDI_MUNICIPIOS_2022.xlsx": "bf54af7893baf39c245662c9a496f08c713899a48d4863c473bf53f435f314e2",
+        "TDI_MUNICIPIOS_2023.xlsx": "e11c2133e465c2a615e9d82b27324d7379c9ce1506c904e21834f270b84b9ee1",
+        "TDI_MUNICIPIOS_2024.xlsx": "01cdc1bd86fd57dfba69048cd9c36b041a42e65c5996dec6030a11db50db2847",
+        "TDI_MUNICIPIOS_2025.xlsx": "1319341325e02c99fac03250644203bb804161c3a3329b8e4646c83e4374c5af"
+      }
+    },
+    {
+      "origem": "Presença do Instituto Alpargatas documentada em fontes abertas",
+      "acesso": "data/public/projetos_ia_presenca.csv",
+      "sha256": {
+        "projetos_ia_presenca.csv": "409a680141c2808031033a57e4446348fc11804afb2d1fbd7be4f955c457ef62"
+      }
+    }
+  ]
+}

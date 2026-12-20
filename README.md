@@ -28,6 +28,12 @@ O nível de análise é o município. As séries descrevem o território e os re
 
 A planilha original do Instituto foi disponibilizada para o trabalho acadêmico e fica na preparação local. De 2020 a 2025, a ausência de uma evidência aparece como **sem registro no recorte público**. A edição de TDI de 2019 está **fora do período do extrato**. Uma taxa disponível de 0% aparece como **zero observado**. Uma linha com a taxa ausente aparece como **taxa indisponível**.
 
+### Declaração de disponibilidade de dados
+
+O extrato de presença está disponível neste repositório, com a URL da fonte de cada registro. As planilhas usadas para reproduzir a base de consulta estão nos portais oficiais do INEP (TDI municipal de 2019 a 2025) e do IBGE (DTB 2024). A lista permitida identifica as edições, os nomes locais e os hashes SHA-256 das cópias conferidas. [Extrato público](data/public/projetos_ia_presenca.csv) · [Lista permitida](aplicacao/fontes_publicas.json).
+
+A base de consulta reúne a presença documentada, a TDI do total municipal nos anos iniciais e finais do Ensino Fundamental e as dimensões de município e ano. A planilha institucional e os derivados de uso acadêmico ficam sob acesso restrito, fora do pacote. Para reproduzir ou atualizar a base, obtenha as cópias públicas, gere uma versão reconciliada e confira o pacote com o manifesto dessa execução. [Procedimento de preparação e validação](dbt_transformations/GUIA_INTERNO.md#preparar-e-validar-o-pacote-público).
+
 ## Como funciona e como usar
 
 O pipeline usa **Python e pandas** para preparar as planilhas em Parquet. O **dbt** organiza as transformações em views de staging e grava apenas as tabelas de fatos e dimensões no `core` do DuckDB.
@@ -36,7 +42,7 @@ Na aplicação, o navegador envia os filtros ao backend. O backend consulta os f
 
 O pacote público pode ser reproduzido com as planilhas do INEP e do IBGE e o extrato aberto do projeto. A reconciliação acadêmica tem uma execução local separada, validada com dados sintéticos. [Executar por ambiente](dbt_transformations/GUIA_INTERNO.md#gerar-a-base-por-ambiente).
 
-**Estado atual.** A DTB 2024 e as taxas oficiais de distorção idade-série de 2019 a 2025 foram conciliadas com as tabelas dimensionais em DuckDB. O fato de projetos usa o extrato de presença documentada em fontes públicas. A aplicação publicada na Vercel tem as visões de trajetória e presença e consulta a base `consulta-site-_va2lgwi`. A atualização da base usa uma pasta isolada e valida a candidata antes de ativá-la. O manifesto identifica os dados e o código de cada versão. [Evidências da atualização](dbt_transformations/GUIA_INTERNO.md#evidência-de-execução-da-s04-t02) · [Acompanhar o trabalho](PLANO_MELHORIAS.md).
+**Estado atual.** A DTB 2024 e as taxas oficiais de distorção idade-série de 2019 a 2025 foram conciliadas com as tabelas dimensionais em DuckDB. O fato de projetos usa o extrato de presença documentada em fontes públicas. A aplicação na Vercel oferece as visões de trajetória e presença. A API identifica a versão de consulta em cada resposta de análise. A atualização da base usa uma pasta isolada e valida a candidata antes de ativá-la. O manifesto identifica os dados e o código de cada versão. [Evidências da atualização](dbt_transformations/GUIA_INTERNO.md#evidência-de-execução-da-s04-t02) · [Acompanhar o trabalho](PLANO_MELHORIAS.md).
 
 A taxa do total municipal está disponível para todos os municípios observados no INEP em cada edição e etapa, incluindo os zeros publicados. O extrato de atuação documenta 13 registros entre as 33.421 chaves de município e ano de 2020 a 2025. [Perfil de cobertura](dbt_transformations/GUIA_INTERNO.md#evidência-de-execução-da-s03-t01).
 

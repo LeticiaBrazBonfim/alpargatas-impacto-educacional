@@ -5,9 +5,14 @@
 *.duckdb
 *.duckdb.wal
 
-data/raw/
-data/processed/
-data/work/
+# Em data/, só o extrato revisado pode entrar no Git, conforme o CI.
+/data/*
+!/data/public/
+/data/public/*
+!/data/public/projetos_ia_presenca.csv
+/aplicacao/pacote/
+/models/
+*.ipynb
 *.parquet
 *.xlsx
 *.xls

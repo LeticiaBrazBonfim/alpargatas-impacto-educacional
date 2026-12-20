@@ -111,7 +111,7 @@ A candidata gerou a base de consulta com 52 testes dbt aprovados e 13 presenças
 | ID e tarefa | Trabalho | Dependências | Critério de aceitação |
 | --- | --- | --- | --- |
 | S08-T01 · Validar PR com dados sintéticos | Criar workflow leve no runner padrão com permissões de leitura, validações de contratos, dbt/API no recorte de teste e controles de arquivos proibidos. Habilitar proteção contra envio de segredos onde disponível. | S07-T02 e autorização para configuração/publicação do workflow. | PR com fixture passa sem credenciais privadas. Ensaio com marcador fictício de dado restrito falha e o log exibe só o caminho ou a regra. |
-| S08-T02 · Preparar pacote público e declaração de dados | Gerar pacote em diretório separado, com arquivo DuckDB validado, manifesto e lista permitida. Registrar a Declaração de disponibilidade no README e atualizar o guia. | S07-T03 e fontes aprovadas. | A base pública corresponde ao manifesto e ao código. A validação rejeita um pacote sem procedência pública. README e guia documentam o acesso às fontes, os limites e a atualização. |
+| S08-T02 · Preparar pacote público e declaração de dados | Gerar pacote em diretório separado, com arquivo DuckDB validado, manifesto e lista permitida. Registrar a Declaração de disponibilidade no README e atualizar o guia. | S07-T03 e fontes aprovadas. | **Finalizada localmente.** O pacote `consulta-site-kwoek9q0` contém DuckDB e manifesto. Foi reconciliado com as fontes aprovadas e o código de geração. [Declaração](README.md#declaração-de-disponibilidade-de-dados) · [Procedimento](dbt_transformations/GUIA_INTERNO.md#preparar-e-validar-o-pacote-público). |
 | S08-T03 · Publicar a versão autorizada e fechar aceite S05 | Validar a referência limpa, publicar o código aprovado e promover o pacote na Vercel. Conferir as duas visões, HTTPS, filtros, teclado, telas estreitas e tempos. Testar retorno à versão anterior. | S08-T01, S08-T02 e autorização para GitHub/Vercel. | URL pública com as respostas reconciliadas. Banco e manifesto fora das rotas estáticas. SHA, versão e resultados registrados. Bloqueio anterior do runner em S05-T01 resolvido ou registrado como pendência com causa e evidência. |
 
 #### S08-T01 — Validar PR com dados sintéticos
@@ -119,6 +119,10 @@ A candidata gerou a base de consulta com 52 testes dbt aprovados e 13 presenças
 A validação usa Python 3.12, acessos de leitura e entradas sintéticas. O ensaio local aprovou os 52 testes dbt e as consultas da aplicação. O verificador registrou apenas caminhos e regras ao rejeitar quatro marcadores fictícios. [Workflow](.github/workflows/validar-pr.yml) · [Guia](dbt_transformations/GUIA_INTERNO.md#validar-pull-requests).
 
 **Aceite no GitHub em 20/12/2026.** O PR #3 executou a fixture no runner Ubuntu e aprovou 72 arquivos, 52 testes dbt e as consultas de presença e trajetória. A proteção nativa contra envio de segredos foi confirmada como ativa no repositório. [Pull request](https://github.com/LeticiaBrazBonfim/cdn-alpargatas-evasao-escolar/pull/3) · [Execução do workflow](https://github.com/LeticiaBrazBonfim/cdn-alpargatas-evasao-escolar/actions/runs/50691795930).
+
+#### S08-T02 — Pacote público de consulta
+
+A validação confirmou as quatro tabelas, 13 presenças e 77.982 linhas de TDI. A lista permitida registra nove entradas públicas e o verificador confere o manifesto, o conteúdo e o código. [Lista de fontes](aplicacao/fontes_publicas.json) · [Validador](aplicacao/pacote_publico.py).
 
 ### Sprint 09 — Operação do ambiente privado · proposta
 

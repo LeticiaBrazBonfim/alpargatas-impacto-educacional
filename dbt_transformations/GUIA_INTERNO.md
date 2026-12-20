@@ -485,6 +485,29 @@ O comando informa o caminho de `consulta-academica.duckdb`. Abra o arquivo local
 
 Os argumentos `--raiz` e `--ambiente` substituem `--planilhas` e `--destino`. O comando deriva os destinos, valida a lista de entradas e rejeita caminhos redirecionados por links ou junções antes de criar a execução. Cada build usa seu próprio perfil e substitui as variáveis dbt herdadas pelas da execução. Os modelos acadêmicos ficam habilitados apenas no ambiente privado. O empacotador público rejeita entradas e destinos dentro da pasta privada.
 
+### Preparar e validar o pacote público
+
+Obtenha as planilhas nas páginas oficiais da [lista permitida](../aplicacao/fontes_publicas.json). Para a TDI, use a planilha municipal de cada edição e mantenha os nomes locais indicados. Para a DTB, use a planilha de municípios da edição de 2024. O CSV de presença e as URLs por registro estão em [data/public](../data/public/projetos_ia_presenca.csv). Confira os hashes com `Get-FileHash -Algorithm SHA256`. Uma revisão da fonte, da edição ou do extrato exige conferir a procedência e a cobertura e atualizar a lista com os hashes das entradas revisadas.
+
+Use o [build público](#gerar-a-base-por-ambiente) e guarde a versão aprovada em `base/versoes/` e a execução correspondente em `base/execucoes/`. A execução deve ter passado pelos testes dbt e pela reconciliação com as fontes. O validador usa essa versão e essa execução como referências de confiança. Mantenha ambas fora da pasta do pacote.
+
+```powershell
+$referencia = Join-Path $destino "versoes/$($ativa.versao)"
+$execucao = Join-Path $destino 'execucoes/<execução-da-versão-aprovada>'
+$pacote = Join-Path (Get-Location).Path 'data/work/pacote-publico'
+$argumentos = @('--referencia', $referencia, '--execucao', $execucao, '--pacote', $pacote)
+& $python -B 'aplicacao/pacote_publico.py' gerar @argumentos
+if ($LASTEXITCODE -ne 0) { throw 'A geração do pacote público falhou.' }
+& $python -B 'aplicacao/pacote_publico.py' validar @argumentos
+if ($LASTEXITCODE -ne 0) { throw 'O pacote público foi reprovado.' }
+```
+
+Substitua `<execução-da-versão-aprovada>` pelo diretório do build que gerou a versão. Se a atualização reaproveitar a versão ativa, use o build original correspondente ao hash de `core.duckdb` do manifesto. Crie a pasta pai do pacote e escolha um destino novo.
+
+O comando confere os hashes das nove entradas públicas, o hash do core e os hashes do código de geração no checkout. Compara a cobertura, o esquema e os valores das quatro tabelas com a execução. O pacote resultante contém somente `consulta.duckdb` e `manifesto.json`, idênticos aos da versão validada. O manifesto registra fonte, edição, cobertura, tamanho, versão e hashes. O validador reprova falta de manifesto ou procedência aprovada, divergências e arquivos extras. A lista permitida fica no checkout para servir de referência durante a conferência.
+
+Na etapa de publicação autorizada, use os dois arquivos em `aplicacao/pacote/`. O backend os lê na função da aplicação. O diretório servido em `/assets` é `aplicacao/web/`.
+
 ### Atualizar a base de consulta em ambiente limpo
 
 Use o [comando do ambiente público](#gerar-a-base-por-ambiente).
