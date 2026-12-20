@@ -1,0 +1,3 @@
+# Os hashes do pacote público exigem os mesmos bytes em cada checkout.
+/data/public/projetos_ia_presenca.csv text eol=lf
+/aplicacao/web/fontes-presenca.csv text eol=lf
