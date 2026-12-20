@@ -1,0 +1,10 @@
+{
+  "framework": "fastapi",
+  "regions": ["gru1"],
+  "functions": {
+    "app.py": {
+      "maxDuration": 15,
+      "includeFiles": "{consultas,web,pacote}/**"
+    }
+  }
+}

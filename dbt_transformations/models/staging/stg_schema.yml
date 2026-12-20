@@ -96,6 +96,28 @@ models:
         tests:
           - not_null
 
+  - name: projetos_ia_academico
+    description: "Reconciliação restrita de registros acadêmicos no grão município e ano."
+    columns:
+      - name: id_municipio
+        description: "Código do município identificado por nome e UF na DTB."
+        tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dtb_municipios')
+                field: id_municipio
+      - name: ano_competencia
+        description: "Ano da aba de origem da planilha acadêmica."
+        tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_calendario')
+                field: ano_referencia
+      - name: projeto_registrado
+        description: "Booleano da reconciliação. Verdadeiro indica presença, falso indica zero confirmado e nulo indica informação indeterminada."
+
   - name: ideb_municipios
     description: "IDEB do INEP dos anos iniciais, organizado no staging com colunas por edição. O fato reorganiza as edições em linhas. O leitor local ainda precisa ser conciliado com os componentes esperados por este modelo."
     columns:

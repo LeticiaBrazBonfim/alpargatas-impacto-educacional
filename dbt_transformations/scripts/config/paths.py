@@ -2,6 +2,8 @@ import sys
 from os import environ
 from pathlib import Path
 
+from config.ambientes import conferir_caminho
+
 
 # :.:.:.:.:.:.:.:.:.:.:.:.:.:.:.:.:.:.:.:.:.:.:.:.:.:.:.:.:.:.:.:.:.:.
 # RAIZ DO PROJETO
@@ -117,6 +119,7 @@ def validar_infraestrutura(
     # --------------------------------------------------------
 
     for arquivo in arquivos_obrigatorios:
+        conferir_caminho(arquivo)
         if not arquivo.exists():
             erros.append(f"Arquivo ausente: {arquivo}")
 

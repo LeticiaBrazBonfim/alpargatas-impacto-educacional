@@ -19,7 +19,7 @@
 
 - Comece pelo [README](README.md), pelo [guia técnico](dbt_transformations/GUIA_INTERNO.md) e pela tarefa vigente no [plano](PLANO_MELHORIAS.md). Consulte o `dbt_project.yml`, os modelos e os YAMLs afetados ao revisar contratos.
 - Os originais ficam em `data/raw/`, os Parquets de trabalho em `data/processed/` e os scripts, modelos e testes em `dbt_transformations/`. Use caminhos configuráveis e nomes consistentes. Mantenha temporários, credenciais, bancos locais, perfis pessoais, caches e material restrito fora do Git.
-- Antes de qualquer execução com escrita, confirme entradas e destinos. O core atual usa o alias DuckDB `prod` mesmo quando se invoca `--target dev`. Use arquivos de trabalho isolados para os dois catálogos. A entrada Python atual é `scripts/main.py`, relativa a `dbt_transformations/`. O [guia](dbt_transformations/GUIA_INTERNO.md#execução-e-reprodução) documenta os comandos e seus limites.
+- Antes de qualquer execução com escrita, confirme entradas e destinos. O core usa o alias DuckDB `prod` mesmo com `--target dev`. Para gerar as bases, execute `dbt_transformations/scripts/atualizar_base_consulta.py` com `--raiz` e `--ambiente`. O comando isola entradas, Parquets, catálogos e saídas. O [guia](dbt_transformations/GUIA_INTERNO.md#gerar-a-base-por-ambiente) documenta os comandos e as permissões.
 - Para mudanças de modelo, aplique as validações SQLFluff e dbt pertinentes previstas nas regras do ambiente. Confira esquema, chaves, cardinalidade, cobertura, unidades e reconciliação de valores. Registre resultados da execução atual e as validações pendentes.
 
 ## Documentação, acompanhamento e Git

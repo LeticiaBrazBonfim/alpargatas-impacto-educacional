@@ -1,0 +1,11 @@
+{
+  "tipo": "inspecao_estrutural",
+  "javascript_sintaxe": true,
+  "controles_nativos": true,
+  "rotulos_filtros": true,
+  "botao_aplicar": true,
+  "link_pular_conteudo": true,
+  "foco_visivel": true,
+  "regras_tela_estreita": true,
+  "limite": "A inspeção confirma a estrutura e as regras CSS. A interação por teclado e a renderização estreita exigem conferência em navegador."
+}
