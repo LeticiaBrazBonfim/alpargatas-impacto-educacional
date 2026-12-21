@@ -5,7 +5,7 @@
 *.duckdb
 *.duckdb.wal
 
-# Em data/, só o extrato revisado pode entrar no Git, conforme o CI.
+# O CI confere o extrato e as planilhas oficiais revisadas.
 /data/*
 !/data/public/
 /data/public/*
@@ -16,6 +16,17 @@
 *.parquet
 *.xlsx
 *.xls
+
+!/data/public/raw/
+/data/public/raw/*
+!/data/public/raw/DTB_relatorio_br_municipios_2024.xls
+!/data/public/raw/TDI_MUNICIPIOS_2019.xlsx
+!/data/public/raw/TDI_MUNICIPIOS_2020.xlsx
+!/data/public/raw/TDI_MUNICIPIOS_2021.xlsx
+!/data/public/raw/TDI_MUNICIPIOS_2022.xlsx
+!/data/public/raw/TDI_MUNICIPIOS_2023.xlsx
+!/data/public/raw/TDI_MUNICIPIOS_2024.xlsx
+!/data/public/raw/TDI_MUNICIPIOS_2025.xlsx
 
 ########################################
 # PYTHON / VENV
