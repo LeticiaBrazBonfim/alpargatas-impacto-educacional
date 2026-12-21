@@ -11,7 +11,7 @@ Onde e quando há registro público de atuação do Instituto Alpargatas? Como a
 - **Trajetória da TDI.** Consulte a taxa municipal de 2019 a 2025 nos anos iniciais e finais do Ensino Fundamental. Compare com a mediana das taxas municipais disponíveis na mesma UF, edição e etapa.
 - **Presença documentada.** Consulte a fonte de cada um dos 13 registros de município e ano, em sete municípios da PB e de MG, entre 2020 e 2025.
 
-A análise descreve a trajetória dos municípios e os registros de atuação. Estimar o efeito dos projetos sobre os estudantes exigiria identificar quem recebeu cada ação, quando e em quais condições.
+O município é a unidade de análise. A aplicação ajuda quem pesquisa a série histórica, compara indicadores entre municípios ou quer localizar a fonte de uma ação. A análise é descritiva. O escopo cobre os anos iniciais e finais do Ensino Fundamental no total municipal.
 
 ## Visões do dashboard
 
@@ -39,9 +39,8 @@ Use Python 3.12 e as dependências fixadas do [pipeline](requirements.txt) e da 
 
 | Documento | Quando consultar |
 | --- | --- |
-| [Contexto](CONTEXTO.md) | Entender o objetivo e o escopo da aplicação. |
 | [Arquitetura](ARQUITETURA.md) | Acompanhar o caminho das fontes ao dashboard. |
 | [Metodologia](METODOLOGIA.md) | Interpretar a TDI, a mediana e a presença documentada. |
 | [Validação](VALIDACAO.md) | Conferir os critérios de reconciliação e aceite. |
 | [Runbook](RUNBOOK.md) | Atualizar a base, diagnosticar falhas e voltar a uma versão validada. |
-| [Changelog](CHANGELOG.md) e [plano](PLANO_MELHORIAS.md) | Consultar mudanças e evidências do projeto. |
+| [Changelog](CHANGELOG.md) | Consultar as versões publicadas. |
