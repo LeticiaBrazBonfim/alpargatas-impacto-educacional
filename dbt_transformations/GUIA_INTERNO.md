@@ -57,7 +57,7 @@ Para iniciar a aplicação, execute
 
 Abra `http://127.0.0.1:8000`. A visão de trajetória mostra a série até o ano selecionado e a mediana da UF para cada edição e etapa. A visão de presença aceita todos os municípios da UF ou um município específico. O ano de 2019 está fora do extrato de presença; nos demais anos, ausência significa sem registro público. Uma TDI de zero continua sendo exibida como 0%.
 
-**Evidência da S05-T01** — A [validação da API](../docs/evidencias/s05-t01-api.json) conferiu Campina Grande, a série de sete anos, a presença, o zero observado em Jacaré dos Homens, a ausência de registro e os filtros inválidos. A [inspeção da interface](../docs/evidencias/s05-t01-interface.json) e as [capturas](../docs/imagens/) documentam a versão inicial. A verificação do site publicado conferiu a ordem de foco, o acionamento dos filtros por teclado, a troca de visão e o layout em 1.366, 390 e 320 px. O aceite anterior registrou acesso negado ao arquivo de bloqueio do runner em `.codex/local-quality/state` para `aplicacao/validar.py`.
+**Evidência da S05-T01** — A [validação da API](../docs/evidencias/s05-t01-api.json) conferiu Campina Grande, a série de sete anos, a presença, o zero observado em Jacaré dos Homens, a ausência de registro e os filtros inválidos. A [inspeção da interface](../docs/evidencias/s05-t01-interface.json) e as [capturas](../docs/imagens/) documentam a versão inicial. A verificação do site publicado conferiu a ordem de foco, o acionamento dos filtros por teclado, a troca de visão e o layout em 1.366, 390 e 320 px. A checagem do runner foi concluída na [Sprint 08](../PLANO_MELHORIAS.md#s08-t03--publicar-a-versão-autorizada-e-fechar-aceite-s05).
 
 Para reproduzir a validação da API, execute `.\.venv\Scripts\python.exe aplicacao/validar.py` na raiz. O script inicia um servidor local temporário, confere as respostas e grava a evidência JSON.
 
@@ -76,6 +76,8 @@ Na Vercel, a versão do Python está em [`.python-version`](../aplicacao/.python
 | Modelagem e validação | [Staging](models/staging/), [core](models/core/), [descrições e testes do staging](models/staging/stg_schema.yml), [descrições e testes do core](models/core/schema.yml) e [testes SQL](tests/). |
 
 ### Inventário do checkout e destinos de escrita
+
+Esta seção registra a inspeção inicial do checkout. Para executar a versão pública, siga o [fluxo por ambiente](#gerar-a-base-por-ambiente).
 
 Inspeção local em 19/12/2026, na branch `feature/refatoracao-dbt`, com `HEAD` e a referência local `origin/feature/refatoracao-dbt` em `6aa264ea`. A árvore de trabalho tinha 12 arquivos rastreados modificados e cinco não rastreados. O índice coincidia com `HEAD`. `main.py`, `data_ingestion.py` e `config/paths.py` estavam entre os não rastreados. O inventário descreve a fotografia anterior às entregas dos Sprints 02 a 04. Para reproduzir a versão corrente, use os comandos e a configuração da seção de execução.
 
@@ -138,6 +140,8 @@ A matriz registra o desenho atual. Localidade usa o código IBGE como chave de n
 O fato público usa exclusivamente `projetos_ia_publicos.parquet`. A saída acadêmica usa `projetos_ia_academico.parquet` e mantém o estado booleano, com nulo para presença indeterminada. As quantidades de projetos, escolas, instituições, beneficiados e percentuais ficam fora dos fatos de presença. Para ampliar o recorte público, documentar o novo município e ano com uma evidência aberta ou a autorização aplicável ao agregado.
 
 ### Pendências conhecidas do checkout
+
+Estas observações são da inspeção inicial. O build público de referência cobre DTB, TDI e presença documentada. Consulte o [estado da versão publicada](../PLANO_MELHORIAS.md#s08-t03--publicar-a-versão-autorizada-e-fechar-aceite-s05).
 
 | Área | Divergência identificada por leitura do código | Referências |
 | --- | --- | --- |
@@ -549,5 +553,7 @@ if ($LASTEXITCODE -ne 0) { throw 'Os contratos da fixture falharam.' }
 A proteção nativa contra push de segredos é administrada nas configurações de segurança do repositório. A checagem por caminhos acontece no CI do PR. [Configuração de push protection](https://docs.github.com/en/code-security/how-tos/secure-your-secrets/prevent-future-leaks/enable-push-protection).
 
 ### Evolução e publicação
+
+A versão publicada da refatoração usa o pacote `consulta-site-kwoek9q0`. O [plano](../PLANO_MELHORIAS.md#s08-t03--publicar-a-versão-autorizada-e-fechar-aceite-s05) registra o aceite em produção. Use o [runbook](../RUNBOOK.md#voltar-à-última-versão-válida) para consultar o procedimento de retorno.
 - **Evolução por APIs:** substituir a obtenção manual de uma fonte por uma API governamental quando o endpoint cobrir o mesmo recorte, oferecer estabilidade e permitir reconciliação com a publicação de referência. A ingestão automatizada preserva o contrato que a transformação e a interface consomem. Agendamento só entra com frequência de atualização, evidência de benefício e forma simples de detectar falhas.
 - **Publicação do site.** A primeira publicação usa a versão do DuckDB validada para o MVP. A autora autorizou manter os materiais históricos da entrega acadêmica disponíveis. Para atualizar a aplicação, valide a nova versão da base e confira as respostas no domínio publicado.
