@@ -58,14 +58,14 @@ Uma tarefa só vai para **Finalizado** com critérios verificados, evidência re
 | S04-T02 · Verificar atualização em ambiente limpo | Encadear preparação, testes e geração da base de consulta com configuração local simples. Executar a partir de diretório limpo. Comparar repetição com entradas equivalentes e simular falha de validação. | S04-T01. | Roteiro reproduzível sem depender do perfil pessoal da autora ou da planilha institucional original. Dados equivalentes geram resultados equivalentes. Uma falha preserva a última versão válida. | Finalizado | Duas execuções em destinos novos aprovaram 52 testes dbt cada e reproduziram os três Parquets, as quatro tabelas e as 77.982 linhas da trajetória. A repetição reaproveitou a versão ativa. Na simulação, o teste de unicidade da TDI reprovou a entrada e o banco ativo permaneceu consultável. [Roteiro](dbt_transformations/GUIA_INTERNO.md#atualizar-a-base-de-consulta-em-ambiente-limpo) · [Evidências](dbt_transformations/GUIA_INTERNO.md#evidência-de-execução-da-s04-t02). |
 | S04-T03 · Corrigir os pontos de aceite da auditoria | Reconciliar fontes antes da ativação, identificar a origem e o código da versão e fechar o contrato do MVP. | S04-T01 e S04-T02. | Entradas válidas reproduzem o recorte. Uma divergência territorial reprova a etapa de qualidade. O contrato expõe presença por município e ano. | Finalizado localmente | 52 testes dbt aprovados, zero divergências entre camadas, 77.982 linhas de trajetória e 98 linhas da amostra histórica conciliadas. Uma UF incompatível foi rejeitada. [Evidências](dbt_transformations/GUIA_INTERNO.md#evidência-dos-ajustes-pós-auditoria) |
 
-## Sprint 05 — Aplicação e validação do case · em validação
+## Sprint 05 — Aplicação e validação do case · finalizada
 
 **Entrega:** aplicação web com filtros que consultam o DuckDB pelo backend, com documentação e evidências de reprodução.
 
 | ID e tarefa | Objetivo e trabalho | Dependências | Critério de aceitação | Status | Evidência esperada |
 | --- | --- | --- | --- | --- | --- |
-| S05-T01 · Entregar as duas visões do MVP | Implementar a interface e o backend. Os filtros de UF, município, ano e etapa alimentam consultas SQL parametrizadas aos fatos e dimensões. Incluir autoria acadêmica, fontes e estados de ausência. | S04-T01, S04-T02, S04-T03 e stack da aplicação definida. | Filtros consultam o DuckDB em modo somente leitura. Valores da interface conciliados com a base de consulta. Leitura em telas estreitas e por teclado. | Em validação | API, navegação por teclado e medidas do layout estreito aprovadas no teste de produção. O aceite anterior ainda registra bloqueio do runner para `aplicacao/validar.py`. [Roteiro](dbt_transformations/GUIA_INTERNO.md#aplicação-da-sprint-05) |
-| S05-T02 · Validar a entrega e publicar quando autorizado | Conferir execução, dados divulgados e histórico de referências. Com o fluxo funcional, medir o tempo do SQL e a resposta dos filtros no site antes de decidir sobre otimizações. Escolher hospedagem para o backend e validar o acesso após publicação autorizada. | S05-T01. Autorização de publicação e recorte divulgável conferidos. | Reprodução em checkout limpo, documentação vinculada à versão verificável, tempos registrados e exposição limitada ao recorte autorizado. Se houver deploy, acesso e dados conferidos na URL publicada. | Em validação | Aplicação publicada e testada sem login na Vercel. API reproduzida em pacote isolado. Tempos locais e primeira medida em navegador registrados. A reprodução a partir de uma referência Git publicada segue pendente. [Dashboard](https://alpargatas-impacto-educacional.vercel.app/) |
+| S05-T01 · Entregar as duas visões do MVP | Implementar a interface e o backend. Os filtros de UF, município, ano e etapa alimentam consultas SQL parametrizadas aos fatos e dimensões. Incluir autoria acadêmica, fontes e estados de ausência. | S04-T01, S04-T02, S04-T03 e stack da aplicação definida. | Filtros consultam o DuckDB em modo somente leitura. Valores da interface conciliados com a base de consulta. Leitura em telas estreitas e por teclado. | Finalizada | API, navegação por teclado e layout estreito conferidos em produção. A checagem do runner foi concluída na S08-T03. [Roteiro](dbt_transformations/GUIA_INTERNO.md#aplicação-da-sprint-05) |
+| S05-T02 · Validar a entrega e publicar quando autorizado | Conferir execução, dados divulgados e histórico de referências. Com o fluxo funcional, medir o tempo do SQL e a resposta dos filtros no site antes de decidir sobre otimizações. Escolher hospedagem para o backend e validar o acesso após publicação autorizada. | S05-T01. Autorização de publicação e recorte divulgável conferidos. | Reprodução em checkout limpo, documentação vinculada à versão verificável, tempos registrados e exposição limitada ao recorte autorizado. Se houver deploy, acesso e dados conferidos na URL publicada. | Finalizada | Aplicação publicada e testada sem login na Vercel. Pacote reproduzido a partir da candidata validada na S08-T03. [Dashboard](https://alpargatas-impacto-educacional.vercel.app/) |
 
 A validação final e a documentação de portfólio foram incorporadas às tarefas de entrega, incluindo S05-T02. A antiga Sprint 06 concentrava trabalho que agora é verificado em cada tarefa.
 
@@ -82,9 +82,6 @@ A validação final e a documentação de portfólio foram incorporadas às tare
 | Tarefa | Ponto a resolver | Como avançar |
 | --- | --- | --- |
 | Alcance municipal consolidado | A cobertura pública é de presença documentada. As contagens disponíveis descrevem ações específicas, com universos próprios. | Consolidar contagens somente quando houver inventário comparável e deduplicado. Calcular percentuais quando for possível confirmar o denominador do mesmo recorte. |
-| S05-T01 · Runner de qualidade | O aceite anterior registra bloqueio de acesso ao lock do runner para o script de validação. | Reexecutar a versão atual do script quando o ambiente permitir. |
-
-**Próxima ação** — Reconciliar e validar a candidata da branch de refatoração na Sprint 06.
 
 ## Sprint 06 — Reconciliação da próxima versão
 
@@ -104,15 +101,15 @@ A candidata reúne a aplicação e o pipeline de fontes abertas da branch de ref
 
 A candidata gerou a base de consulta com 52 testes dbt aprovados e 13 presenças documentadas. As quatro tabelas de consulta coincidiram com a referência pública. Em Campina Grande, nos anos finais de 2025, a API retornou TDI de 24,7%, mediana de 20,6% e 223 municípios com taxa. A fixture da S07-T02 reproduz os contratos das duas visões sem dados reais. [Guia de validação](dbt_transformations/GUIA_INTERNO.md#reconciliar-as-duas-visões-públicas).
 
-### Sprint 08 — CI e publicação pública verificável · em execução
+### Sprint 08 — CI e publicação pública verificável · finalizada
 
 **Entrega:** código e dashboard públicos com pacote reproduzível e trilha de rollback. Estimativa de 2 a 3 dias úteis.
 
 | ID e tarefa | Trabalho | Dependências | Critério de aceitação |
 | --- | --- | --- | --- |
-| S08-T01 · Validar PR com dados sintéticos | Criar workflow leve no runner padrão com permissões de leitura, validações de contratos, dbt/API no recorte de teste e controles de arquivos proibidos. Habilitar proteção contra envio de segredos onde disponível. | S07-T02 e autorização para configuração/publicação do workflow. | PR com fixture passa sem credenciais privadas. Ensaio com marcador fictício de dado restrito falha e o log exibe só o caminho ou a regra. |
+| S08-T01 · Validar PR com dados sintéticos | Criar workflow leve no runner padrão com permissões de leitura, validações de contratos, dbt/API no recorte de teste e controles de arquivos proibidos. Habilitar proteção contra envio de segredos onde disponível. | S07-T02 e autorização para configuração/publicação do workflow. | **Finalizada.** O PR #3 passou no runner do GitHub. O ensaio com marcador fictício foi rejeitado com indicação de caminho e regra. |
 | S08-T02 · Preparar pacote público e declaração de dados | Gerar pacote em diretório separado, com arquivo DuckDB validado, manifesto e lista permitida. Registrar a Declaração de disponibilidade no README e atualizar o guia. | S07-T03 e fontes aprovadas. | **Finalizada localmente.** O pacote `consulta-site-kwoek9q0` contém DuckDB e manifesto. Foi reconciliado com as fontes aprovadas e o código de geração. [Declaração](README.md#declaração-de-disponibilidade-de-dados) · [Procedimento](dbt_transformations/GUIA_INTERNO.md#preparar-e-validar-o-pacote-público). |
-| S08-T03 · Publicar a versão autorizada e fechar aceite S05 | Validar a referência limpa, publicar o código aprovado e promover o pacote na Vercel. Conferir as duas visões, HTTPS, filtros, teclado, telas estreitas e tempos. Testar retorno à versão anterior. | S08-T01, S08-T02 e autorização para GitHub/Vercel. | URL pública com as respostas reconciliadas. Banco e manifesto fora das rotas estáticas. SHA, versão e resultados registrados. Bloqueio anterior do runner em S05-T01 resolvido ou registrado como pendência com causa e evidência. |
+| S08-T03 · Publicar a versão autorizada e fechar aceite S05 | Validar a referência limpa, publicar o código aprovado e promover o pacote na Vercel. Conferir as duas visões, HTTPS, filtros, teclado, telas estreitas e tempos. Testar retorno à versão anterior. | S08-T01, S08-T02 e autorização para GitHub/Vercel. | **Finalizada.** As respostas públicas foram reconciliadas, o retorno à versão anterior foi conferido e o runner da S05-T01 passou. [Evidências](#s08-t03--publicar-a-versão-autorizada-e-fechar-aceite-s05). |
 
 #### S08-T01 — Validar PR com dados sintéticos
 
@@ -124,16 +121,22 @@ A validação usa Python 3.12, acessos de leitura e entradas sintéticas. O ensa
 
 A validação confirmou as quatro tabelas, 13 presenças e 77.982 linhas de TDI. A lista permitida registra nove entradas públicas e o verificador confere o manifesto, o conteúdo e o código. [Lista de fontes](aplicacao/fontes_publicas.json) · [Validador](aplicacao/pacote_publico.py).
 
-### Sprint 09 — Operação do ambiente privado · proposta
+#### S08-T03 — Publicar a versão autorizada e fechar aceite S05
 
-**Entrega:** acesso e atualização privados com rotina de revogação e restauração comprovadas. Estimativa de 1 a 2 dias úteis, além de autorização para dados reais.
+- **Código e pacote.** A árvore publicada em `ff5a382` passou na checagem de 75 caminhos. A candidata aprovada passou em 52 testes dbt e nas consultas da fixture. O empacotador confirmou a base `consulta-site-kwoek9q0`. [Commit da publicação](https://github.com/LeticiaBrazBonfim/cdn-alpargatas-evasao-escolar/commit/ff5a3820050385d77fead37960c8f674c2303340).
+- **Produção.** As 31 requisições HTTPS de validação passaram. A API retornou as sete edições de TDI e as 13 presenças reconciliadas. Os filtros inválidos retornaram os códigos esperados, e o banco e o manifesto retornaram HTTP 404 nas rotas estáticas testadas. Em Campina Grande, nos anos finais de 2025, a TDI foi de 24,7% e a mediana de 20,6%, com 223 municípios na referência. Foram conferidos o uso por teclado e as duas visões em tela de 390 px. [Dashboard](https://alpargatas-impacto-educacional.vercel.app/).
+- **Retorno à versão anterior.** A conferência em produção detectou finais de linha diferentes no CSV público. O domínio voltou à versão anterior, confirmada pela API. A publicação foi retomada após corrigir os finais de linha e repetir os testes de conteúdo e acesso.
+- **Runner da S05-T01.** A checagem do script passou em cópia isolada após o acesso ao arquivo de bloqueio do runner ser restabelecido.
 
-| ID e tarefa | Trabalho | Dependências | Critério de aceitação |
-| --- | --- | --- | --- |
-| S09-T01 · Implantar acesso privado e testar revogação | Configurar pasta, backup e acesso por identidade para pessoas autorizadas. Se R2 for aprovado, confirmar cobrança e fazer o primeiro teste com objeto sintético, usando bucket privado e escopo mínimo. | S07-T01 e aprovações de acesso e custos aplicáveis. | Acesso autorizado funciona e acesso anônimo ou revogado falha. O ambiente público opera sem as credenciais privadas. O orçamento e o teste de restauração estão documentados. |
-| S09-T02 · Validar processamento institucional e operação | Executar com as entradas e destinos autorizados. Se aprovado para dados reais, copiar ao R2 somente os originais classificados para esse destino e testar a restauração em pasta privada. Validar os fatos no grão aprovado e simular falha de atualização. | S09-T01 e autorização sobre os dados. Transferência externa depende de autorização específica da instituição. | Cópia e restauração, quando autorizadas, têm hashes conferidos. Manifesto e evidência ficam no ambiente privado. A atualização inválida preserva a versão aprovada. Guia registra atualização, concessão, revogação e restauração. |
+### Sprint 09 — Operação do ambiente privado · validação local concluída
 
-**Ordem de execução.** Avançar pela S06-T03 e usar a candidata conferida nas Sprints 07 a 09. O teste sintético pode avançar enquanto se aguarda autorização para o R2 ou para dados reais. As estimativas somam 6 a 10 dias úteis de trabalho e excluem o tempo de aprovação.
+O ensaio com dados sintéticos verificou concessão e revogação de leitura, restauração e preservação da versão ativa após uma falha de atualização. O processamento institucional autorizado e sua restauração também foram conferidos localmente. A operação pública continuou separada.
+
+Os procedimentos, inventários, logs e evidências detalhadas ficam no ambiente restrito. O backup institucional independente e qualquer transferência externa seguem sujeitos às autorizações aplicáveis.
+
+## Revisão da documentação
+
+A revisão conferiu os links internos e os destinos versionados, os comandos com o fluxo público e os números de referência com as evidências da Sprint 08. Os procedimentos de atualização, os critérios de validação e os estados de cobertura estão no [runbook](RUNBOOK.md), na [validação](VALIDACAO.md) e na [metodologia](METODOLOGIA.md).
 
 ## Evoluções futuras
 
