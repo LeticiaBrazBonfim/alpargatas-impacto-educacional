@@ -19,4 +19,4 @@
 
 ## Comparação ao longo do tempo
 
-Compare a mesma etapa e o mesmo recorte em cada edição. Registre o número de municípios com taxa quando apresentar a mediana. Mudanças de cobertura ou de composição territorial podem afetar a comparação. O [guia](dbt_transformations/GUIA_INTERNO.md#metodologia-da-aplicação) detalha os denominadores e os casos conferidos.
+Compare a mesma etapa e o mesmo recorte em cada edição. Registre o número de municípios com taxa quando apresentar a mediana. Mudanças de cobertura ou de composição territorial podem afetar a comparação. O [guia](dbt_transformations/GUIA_INTERNO.md#metodologia-da-aplicação) descreve os denominadores usados no dashboard.

@@ -33,7 +33,7 @@ A base de consulta usa as [planilhas municipais de TDI do INEP](https://www.gov.
 
 Python e pandas preparam as fontes em Parquet. O dbt cria as views de staging e materializa fatos e dimensões no DuckDB. O pacote público leva duas dimensões e dois fatos. A API FastAPI consulta esse pacote em modo somente leitura e entrega os resultados à interface em HTML, CSS e JavaScript.
 
-Use Python 3.12 e as dependências fixadas do [pipeline](requirements.txt) e da [aplicação](aplicacao/requirements.txt). O guia traz os passos em PowerShell para [preparar o ambiente](dbt_transformations/GUIA_INTERNO.md#preparar-um-ambiente-isolado), [gerar a base pública](dbt_transformations/GUIA_INTERNO.md#gerar-a-base-por-ambiente), [validar com dados sintéticos](dbt_transformations/GUIA_INTERNO.md#validar-os-contratos-com-a-fixture-sintética) e [executar a aplicação](dbt_transformations/GUIA_INTERNO.md#aplicação-da-sprint-05).
+Use Python 3.12 e as dependências fixadas do [pipeline](requirements.txt) e da [aplicação](aplicacao/requirements.txt). O guia traz os passos em PowerShell para [preparar o ambiente](dbt_transformations/GUIA_INTERNO.md#preparar-um-ambiente-isolado), [gerar a base pública](dbt_transformations/GUIA_INTERNO.md#gerar-a-base-por-ambiente), [validar com dados sintéticos](dbt_transformations/GUIA_INTERNO.md#validar-os-contratos-com-a-fixture-sintética) e [executar a aplicação](dbt_transformations/GUIA_INTERNO.md#executar-a-aplicação).
 
 ## Documentação complementar
 
@@ -43,4 +43,3 @@ Use Python 3.12 e as dependências fixadas do [pipeline](requirements.txt) e da 
 | [Metodologia](METODOLOGIA.md) | Interpretar a TDI, a mediana e a presença documentada. |
 | [Validação](VALIDACAO.md) | Conferir os critérios de reconciliação e aceite. |
 | [Runbook](RUNBOOK.md) | Atualizar a base, diagnosticar falhas e voltar a uma versão validada. |
-| [Changelog](CHANGELOG.md) | Consultar as versões publicadas. |

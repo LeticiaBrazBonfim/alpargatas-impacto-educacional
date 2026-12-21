@@ -10,7 +10,7 @@
 | Pacote público | Recorte reconciliado do core | `consulta.duckdb` e `manifesto.json` da mesma versão. |
 | Aplicação | Filtros de UF, município, ano e etapa | FastAPI consulta o DuckDB em modo somente leitura e devolve JSON à interface. |
 
-O build do ambiente público validado na Sprint 07 tem três views de staging e seis tabelas no core. O pacote para o dashboard leva quatro dessas tabelas. Consulte os contratos e os demais recortes no [guia técnico](dbt_transformations/GUIA_INTERNO.md#matriz-de-barramento).
+O build do ambiente público tem três views de staging e seis tabelas no core. O pacote para o dashboard leva quatro dessas tabelas. Consulte os contratos e os demais recortes no [guia técnico](dbt_transformations/GUIA_INTERNO.md#matriz-de-barramento).
 
 ## Tabelas do pacote público
 
