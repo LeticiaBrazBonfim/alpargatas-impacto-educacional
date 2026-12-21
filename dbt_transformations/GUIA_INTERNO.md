@@ -1,6 +1,6 @@
 # Guia técnico e metodológico
 
-O [README](../README.md) apresenta o problema e a experiência proposta. Este guia descreve as fontes, os contratos, o ambiente e os cuidados para reproduzir o projeto. O [plano](../PLANO_MELHORIAS.md) registra o andamento e as evidências.
+O [README](../README.md) apresenta o objetivo e o escopo da aplicação. Este guia descreve as fontes, os contratos e os passos para reproduzir o projeto.
 
 ## Fluxo de dados
 
@@ -57,13 +57,13 @@ Para iniciar a aplicação, execute
 
 Abra `http://127.0.0.1:8000`. A visão de trajetória mostra a série até o ano selecionado e a mediana da UF para cada edição e etapa. A visão de presença aceita todos os municípios da UF ou um município específico. O ano de 2019 está fora do extrato de presença; nos demais anos, ausência significa sem registro público. Uma TDI de zero continua sendo exibida como 0%.
 
-**Evidência da S05-T01** — A [validação da API](../docs/evidencias/s05-t01-api.json) conferiu Campina Grande, a série de sete anos, a presença, o zero observado em Jacaré dos Homens, a ausência de registro e os filtros inválidos. A [inspeção da interface](../docs/evidencias/s05-t01-interface.json) e as [capturas](../docs/imagens/) documentam a versão inicial. A verificação do site publicado conferiu a ordem de foco, o acionamento dos filtros por teclado, a troca de visão e o layout em 1.366, 390 e 320 px. A checagem do runner foi concluída na [Sprint 08](../PLANO_MELHORIAS.md#s08-t03--publicar-a-versão-autorizada-e-fechar-aceite-s05).
+**Evidência da S05-T01** — A [validação da API](../docs/evidencias/s05-t01-api.json) conferiu Campina Grande, a série de sete anos, a presença, o zero observado em Jacaré dos Homens, a ausência de registro e os filtros inválidos. A [inspeção da interface](../docs/evidencias/s05-t01-interface.json) e as [capturas](../docs/imagens/) documentam a versão inicial. A verificação do site publicado conferiu a ordem de foco, o acionamento dos filtros por teclado, a troca de visão e o layout em 1.366, 390 e 320 px.
 
 Para reproduzir a validação da API, execute `.\.venv\Scripts\python.exe aplicacao/validar.py` na raiz. O script inicia um servidor local temporário, confere as respostas e grava a evidência JSON.
 
 **Roteiro de validação:** selecionar PB, Campina Grande, 2025 e anos finais; conferir 24,7%, mediana de 20,6%, diferença de +4,1 p.p. e 223 municípios na referência. Conferir a presença e o link da fonte na visão correspondente. Verificar zero observado em Jacaré dos Homens, ano fora do extrato e município sem registro. Testar a navegação por Tab, os filtros em tela estreita e a tabela de valores. Na API, conferir rejeição de ano inválido e de município de outra UF e verificar que o banco não é acessível em `/assets`. Registrar os resultados e imagens reais antes de concluir a tarefa.
 
-A prova isolada de hospedagem na Vercel Hobby está registrada em `data/work/vercel-s05-t01-NKqQPC/aceite-vercel.json`. A aplicação completa usa o mesmo pacote de dados da prova. A verificação no domínio de produção confirmou acesso sem login, dados das duas visões e uma primeira medição do tempo de resposta do filtro no navegador. [Dashboard público](https://alpargatas-impacto-educacional.vercel.app/) · [Verificação da Sprint 05](../PLANO_MELHORIAS.md#verificação-da-implementação-em-20122026-utc).
+A aplicação na Vercel oferece acesso público às duas visões. [Abrir o dashboard](https://alpargatas-impacto-educacional.vercel.app/).
 
 Na Vercel, a versão do Python está em [`.python-version`](../aplicacao/.python-version) e a configuração da função FastAPI em [`vercel.json`](../aplicacao/vercel.json). Para preparar um deploy por arquivos, use uma pasta isolada com esses dois arquivos, `app.py`, `requirements.txt`, `consultas/` e `web/` na raiz. Inclua o DuckDB validado em `pacote/consulta.duckdb` e um `pacote/manifesto.json` com `versao` e `sha256` da mesma versão. O banco fica disponível para a função em modo somente leitura. Após publicar, confira a página, os ativos, os filtros e a rejeição de uma tentativa de abrir o banco e o manifesto pela web.
 
@@ -117,7 +117,7 @@ A modelagem de referência combina dimensões de município, calendário e rede.
 | `fato_taxa_distorcao_rede_categoria` | Município, ano, etapa, rede e categoria nos demais recortes | Snapshot periódico anual no recorte publicado. As categorias e redes contêm subtotais sobrepostos. Selecionar um recorte explícito. |
 | `fato_projetos_ia` | Município e ano com evidência aberta | Fato de atividade sem medida. Cada linha documenta uma presença e guarda a URL de referência. Contagens de presença usam esse grão. |
 
-A matriz registra o desenho atual. Localidade usa o código IBGE como chave de negócio e uma chave determinística no core. Calendário representa o ano de referência. A geografia da DTB 2024 vale para a série desta versão. Nomes e atributos territoriais seguem a edição de referência do pacote. Só haverá histórico por vigência se a análise exigir a geografia da época e existir uma fonte suficiente. As chaves determinísticas atuais atendem à reconstrução integral das tabelas. Uma futura modelagem por vigência exige uma chave independente para cada versão da localidade.
+A matriz registra o desenho atual. Localidade usa o código IBGE como chave de negócio e uma chave determinística no core. Calendário representa o ano de referência. A geografia da DTB 2024 vale para a série desta versão. Nomes e atributos territoriais seguem a edição de referência do pacote. As chaves determinísticas atuais permitem reconstruir as tabelas.
 
 ### Contrato de DTB e TDI
 
@@ -138,16 +138,6 @@ A matriz registra o desenho atual. Localidade usa o código IBGE como chave de n
 | Core | `sk_localidade`, `sk_calendario`, `ano`, `fonte_url`. Cada linha confirma presença registrada. |
 
 O fato público usa exclusivamente `projetos_ia_publicos.parquet`. A saída acadêmica usa `projetos_ia_academico.parquet` e mantém o estado booleano, com nulo para presença indeterminada. As quantidades de projetos, escolas, instituições, beneficiados e percentuais ficam fora dos fatos de presença. Para ampliar o recorte público, documentar o novo município e ano com uma evidência aberta ou a autorização aplicável ao agregado.
-
-### Pendências conhecidas do checkout
-
-Estas observações são da inspeção inicial. O build público de referência cobre DTB, TDI e presença documentada. Consulte o [estado da versão publicada](../PLANO_MELHORIAS.md#s08-t03--publicar-a-versão-autorizada-e-fechar-aceite-s05).
-
-| Área | Divergência identificada por leitura do código | Referências |
-| --- | --- | --- |
-| Alcance de projetos | A comparação por aba identificou blocos repetidos e divergências em células de subtotal. A comparabilidade de contagens entre programas e edições, a deduplicação e o denominador de percentuais ainda exigem evidência. | [Contratos de projetos](#contratos-de-projetos) e [evidências da S02-T03](#evidência-de-execução-da-s02-t03). |
-| IDEB | O leitor entrega IDEB observado, código, município e rede, enquanto o staging também exige UF, metas, notas, aprovação e rendimento. | [Leitores](scripts/data_ingestion.py) e [staging IDEB](models/staging/ideb_municipios.sql). |
-| PIB | O leitor seleciona PIB total e per capita como métricas, com cabeçalhos longos normalizados. O staging tem uma CTE incompleta, ainda filtra pela grafia original do código do município e requer colunas setoriais omitidas pelo leitor. O core consome aliases `pib_*` para os campos entregues como `vab_*` e `impostos_liquidos` pelo staging. | [Leitores](scripts/data_ingestion.py), [normalização](scripts/data_processing.py), [staging PIB](models/staging/pib_municipios.sql) e [fato de PIB](models/core/fato_pib_municipios.sql). |
 
 ## Metodologia da aplicação
 
@@ -485,7 +475,7 @@ Para o ensaio acadêmico, prepare as duas entradas sintéticas em `privado/entra
 if ($LASTEXITCODE -ne 0) { throw 'A execução acadêmica falhou. Consulte o log da execução.' }
 ```
 
-O comando informa o caminho de `consulta-academica.duckdb`. Abra o arquivo localmente com `duckdb.connect(caminho, read_only=True)` usando uma conta com acesso de leitura. O processo precisa de leitura em `entradas/` e de escrita em `base/`. O consumidor precisa somente de leitura no pacote de consulta. As permissões do sistema de arquivos são administradas por identidade e herdadas da pasta do ambiente. Concessão, revogação e uso de dados institucionais reais seguem as etapas da Sprint 09.
+O comando informa o caminho de `consulta-academica.duckdb`. Abra o arquivo localmente com `duckdb.connect(caminho, read_only=True)` usando uma conta com acesso de leitura. O processo precisa de leitura em `entradas/` e de escrita em `base/`. O consumidor precisa somente de leitura no pacote de consulta. As permissões do sistema de arquivos são administradas por identidade e herdadas da pasta do ambiente. A operação com dados institucionais exige autorização de acesso e usa armazenamento restrito.
 
 Os argumentos `--raiz` e `--ambiente` substituem `--planilhas` e `--destino`. O comando deriva os destinos, valida a lista de entradas e rejeita caminhos redirecionados por links ou junções antes de criar a execução. Cada build usa seu próprio perfil e substitui as variáveis dbt herdadas pelas da execução. Os modelos acadêmicos ficam habilitados apenas no ambiente privado. O empacotador público rejeita entradas e destinos dentro da pasta privada.
 
@@ -533,7 +523,7 @@ $env:ALPARGATAS_DUCKDB = $banco
 
 Compare o esquema e os valores por chave das quatro tabelas com a versão de referência. Na visão de presença, confronte município, ano e URL com o extrato aberto nas duas etapas. Na trajetória, confira as sete edições e compare TDI, mediana e cobertura estadual com o fato municipal. Use os casos de zero observado, taxa indisponível, ausência de registro, ano fora do extrato e filtros inválidos para verificar os estados e códigos HTTP.
 
-Registre o tempo total da atualização e o tempo do dbt separadamente. Para capacidade local, registre o tamanho final da pasta `base/` e do DuckDB de consulta, além do pico amostrado de memória residente do processo de atualização e seus filhos. Os tempos HTTP usam chamadas locais e variam com o hardware e a concorrência. [Evidências da Sprint 07](../PLANO_MELHORIAS.md#s07-t03--reconciliar-as-duas-visões-públicas).
+Registre o tempo total da atualização e o tempo do dbt separadamente. Para capacidade local, registre o tamanho final da pasta `base/` e do DuckDB de consulta, além do pico amostrado de memória residente do processo de atualização e seus filhos. Os tempos HTTP usam chamadas locais e variam com o hardware e a concorrência.
 
 ### Validar pull requests
 
@@ -552,8 +542,6 @@ if ($LASTEXITCODE -ne 0) { throw 'Os contratos da fixture falharam.' }
 
 A proteção nativa contra push de segredos é administrada nas configurações de segurança do repositório. A checagem por caminhos acontece no CI do PR. [Configuração de push protection](https://docs.github.com/en/code-security/how-tos/secure-your-secrets/prevent-future-leaks/enable-push-protection).
 
-### Evolução e publicação
+### Publicação do site
 
-A versão publicada da refatoração usa o pacote `consulta-site-kwoek9q0`. O [plano](../PLANO_MELHORIAS.md#s08-t03--publicar-a-versão-autorizada-e-fechar-aceite-s05) registra o aceite em produção. Use o [runbook](../RUNBOOK.md#voltar-à-última-versão-válida) para consultar o procedimento de retorno.
-- **Evolução por APIs:** substituir a obtenção manual de uma fonte por uma API governamental quando o endpoint cobrir o mesmo recorte, oferecer estabilidade e permitir reconciliação com a publicação de referência. A ingestão automatizada preserva o contrato que a transformação e a interface consomem. Agendamento só entra com frequência de atualização, evidência de benefício e forma simples de detectar falhas.
-- **Publicação do site.** A primeira publicação usa a versão do DuckDB validada para o MVP. A autora autorizou manter os materiais históricos da entrega acadêmica disponíveis. Para atualizar a aplicação, valide a nova versão da base e confira as respostas no domínio publicado.
+A versão publicada da refatoração usa o pacote `consulta-site-kwoek9q0`. A conferência de publicação validou as duas visões, as sete edições de TDI e as 13 presenças documentadas. As rotas estáticas retornaram HTTP 404 para o banco e para o manifesto. Consulte o [runbook](../RUNBOOK.md#voltar-à-última-versão-válida) para voltar a uma versão validada.

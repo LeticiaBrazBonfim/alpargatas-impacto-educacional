@@ -76,6 +76,5 @@ Thumbs.db
 
 # INSTRUÇÕES PARA AGENTES DE IA
 AGENTS.md
-!/AGENTS.md
 .agents/
 .claude/

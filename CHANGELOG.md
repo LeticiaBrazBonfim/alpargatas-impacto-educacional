@@ -6,7 +6,7 @@
 - **Operacional.** Atualização pública por ambiente, com validação antes de ativar a base. O pacote usa uma lista de fontes aprovadas e um manifesto da versão. O CI confere os contratos com dados sintéticos.
 - **Corrigido.** Os CSVs públicos mantêm finais de linha LF para reproduzir os hashes conferidos na publicação.
 
-[Registro da publicação e do retorno à versão anterior](PLANO_MELHORIAS.md#s08-t03--publicar-a-versão-autorizada-e-fechar-aceite-s05).
+[Conferência da versão publicada](dbt_transformations/GUIA_INTERNO.md#publicação-do-site).
 
 ## Referências anteriores
 
