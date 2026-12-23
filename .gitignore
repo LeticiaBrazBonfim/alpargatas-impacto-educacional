@@ -5,7 +5,7 @@
 *.duckdb
 *.duckdb.wal
 
-# O CI confere o extrato e as planilhas oficiais revisadas.
+# O CI confere os arquivos públicos declarados no manifesto de fontes.
 /data/*
 !/data/public/
 /data/public/*
@@ -27,6 +27,15 @@
 !/data/public/raw/TDI_MUNICIPIOS_2023.xlsx
 !/data/public/raw/TDI_MUNICIPIOS_2024.xlsx
 !/data/public/raw/TDI_MUNICIPIOS_2025.xlsx
+
+!/data/public/complementares/
+/data/public/complementares/*
+!/data/public/complementares/Distritos_novos_e_extintos.xls
+!/data/public/complementares/RELATORIO_DTB_BRASIL_2024_DISTRITOS.xls
+!/data/public/complementares/RELATORIO_DTB_BRASIL_2024_SUBDISTRITOS.xls
+!/data/public/complementares/IDEB_anos_iniciais_2023.xlsx
+!/data/public/complementares/PIB_municipios_2010-2023.xlsx
+!/data/public/complementares/brasil_municipios.geojson
 
 ########################################
 # PYTHON / VENV

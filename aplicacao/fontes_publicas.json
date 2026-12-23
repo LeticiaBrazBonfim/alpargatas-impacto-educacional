@@ -28,5 +28,38 @@
         "projetos_ia_presenca.csv": "409a680141c2808031033a57e4446348fc11804afb2d1fbd7be4f955c457ef62"
       }
     }
+  ],
+  "fontes_complementares": [
+    {
+      "origem": "IBGE — Divisão Territorial Brasileira de 2024: distritos, subdistritos e alterações distritais",
+      "acesso": "https://geoftp.ibge.gov.br/organizacao_do_territorio/estrutura_territorial/divisao_territorial/2024/DTB_2024.zip",
+      "sha256": {
+        "Distritos_novos_e_extintos.xls": "ea88fb440095f3ddd9459e90d6cca82b10e3e59ce1333b1c12540cd0e2d7c00b",
+        "RELATORIO_DTB_BRASIL_2024_DISTRITOS.xls": "fa3d217c1781fdd2e50f4b74e887166780952d12cbd3d3553ecd80728625d670",
+        "RELATORIO_DTB_BRASIL_2024_SUBDISTRITOS.xls": "3218bc6c785592d154dabe435584d93ba23dddeb3ded43c7afa1e86d6037bdeb"
+      }
+    },
+    {
+      "origem": "INEP — IDEB dos anos iniciais do Ensino Fundamental, edição 2023",
+      "acesso": "https://www.gov.br/inep/pt-br/areas-de-atuacao/pesquisas-estatisticas-e-indicadores/ideb/resultados",
+      "sha256": {
+        "IDEB_anos_iniciais_2023.xlsx": "674122a2dcd2a71e526000a2994ade4fb7ab611b66f86ced80e1f56e547b75d9"
+      }
+    },
+    {
+      "origem": "IBGE — Produto Interno Bruto dos Municípios de 2010 a 2023",
+      "acesso": "https://ftp.ibge.gov.br/Pib_Municipios/2022_2023/base/base_de_dados_2010_2023_xlsx.zip",
+      "sha256": {
+        "PIB_municipios_2010-2023.xlsx": "7bf207208d08805eed3d74ad8e71a5967ea7eb333be0adf007d4942c1697e47a"
+      }
+    },
+    {
+      "origem": "Geodata BR — Contornos dos municípios brasileiros em GeoJSON com dados do IBGE",
+      "acesso": "https://github.com/tbrugz/geodata-br/blob/master/geojson/geojs-100-mun.json",
+      "licenca": "https://github.com/tbrugz/geodata-br/blob/master/LICENSE.md",
+      "sha256": {
+        "brasil_municipios.geojson": "8dff9ec76216198929c5a8a30d1576df0cd66d572d914c2376528c3849ec8d72"
+      }
+    }
   ]
 }
