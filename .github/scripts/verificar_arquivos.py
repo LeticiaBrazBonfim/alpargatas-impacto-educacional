@@ -47,15 +47,15 @@ EXTENSOES_RESTRITAS = {
 }
 
 
-def regra(caminho: str, modo: str, brutos_publicos: dict[str, str]) -> str | None:
+def regra(caminho: str, modo: str, arquivos_publicos: dict[str, str]) -> str | None:
     if modo not in {"100644", "100755"}:
         return "Somente arquivos regulares podem ser versionados."
     arquivo = PurePosixPath(caminho.casefold())
     if arquivo.parts[0] == "data":
-        if caminho == EXTRATO_PUBLICO or caminho in brutos_publicos:
+        if caminho in arquivos_publicos:
             return None
         return (
-            "A pasta data admite somente o extrato e as planilhas públicas revisadas."
+            "A pasta data admite somente os arquivos públicos declarados no manifesto."
         )
     if set(arquivo.parts[:-1]) & PASTAS_LOCAIS or arquivo.parts[:2] == (
         "aplicacao",
@@ -83,28 +83,45 @@ def main() -> int:
         return 1
 
     manifesto = loads(check_output(["git", "show", ":aplicacao/fontes_publicas.json"]))
-    brutos_publicos = {
-        f"data/public/raw/{nome}": hash_esperado
+    nome_extrato = PurePosixPath(EXTRATO_PUBLICO).name
+    arquivos_publicos = {
+        EXTRATO_PUBLICO
+        if nome == nome_extrato
+        else f"data/public/raw/{nome}": hash_esperado
         for fonte in manifesto["fontes"]
         for nome, hash_esperado in fonte["sha256"].items()
-        if PurePosixPath(nome).name == nome and nome.endswith((".xls", ".xlsx"))
+        if PurePosixPath(nome).name == nome
+        and (nome == nome_extrato or nome.endswith((".xls", ".xlsx")))
     }
+    arquivos_publicos.update(
+        {
+            f"data/public/complementares/{nome}": hash_esperado
+            for fonte in manifesto["fontes_complementares"]
+            for nome, hash_esperado in fonte["sha256"].items()
+            if PurePosixPath(nome).name == nome
+            and nome.endswith((".xls", ".xlsx", ".geojson"))
+        }
+    )
 
     falhas = 0
+    ausentes = set(arquivos_publicos) | {EXTRATO_PUBLICO}
     for entrada in entradas:
         metadados, bruto = entrada.split(b"\t", 1)
         modo, objeto, _ = metadados.decode("ascii").split()
         caminho = bruto.decode("utf-8", errors="surrogateescape")
-        motivo = regra(caminho, modo, brutos_publicos)
-        if motivo is None and caminho in brutos_publicos:
+        ausentes.discard(caminho)
+        motivo = regra(caminho, modo, arquivos_publicos)
+        if motivo is None and caminho in arquivos_publicos:
             conteudo = check_output(["git", "cat-file", "blob", objeto])
-            if sha256(conteudo).hexdigest() != brutos_publicos[caminho]:
-                motivo = "A planilha pública diverge do SHA-256 no manifesto de fontes."
+            if sha256(conteudo).hexdigest() != arquivos_publicos[caminho]:
+                motivo = "O arquivo público diverge do SHA-256 no manifesto de fontes."
         if motivo:
             # Mantém nomes com quebras de linha em uma única mensagem.
             print(f"{motivo} {dumps(caminho)}")
             falhas += 1
-    if falhas:
+    for caminho in sorted(ausentes):
+        print(f"Arquivo público declarado no manifesto está ausente. {dumps(caminho)}")
+    if falhas or ausentes:
         return 1
     print(f"Arquivos versionados aprovados: {len(entradas)}.")
     return 0
