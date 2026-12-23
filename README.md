@@ -1,8 +1,8 @@
 # Impacto Educacional Instituto Alpargatas
 
-Dashboard público para consultar registros de atuação do Instituto Alpargatas e acompanhar a distorção idade-série (TDI) nos municípios brasileiros. O projeto é acadêmico e independente, desenvolvido a partir da disciplina de Análise de Dados da UFPB.
+O objetivo do projeto é investigar como a distorção idade-série (TDI) evoluiu nos municípios onde o Instituto Alpargatas tem atuação documentada. A análise acompanha os anos anteriores à atuação, os anos com registro e os anos seguintes, conforme a cobertura dos dados. Essa comparação descreve a trajetória dos municípios e serve de ponto de partida para investigar o possível impacto dos projetos. O estudo é acadêmico e independente, desenvolvido a partir da disciplina de Análise de Dados da UFPB.
 
-**Estado atual.** O app disponível na Vercel é uma demo de teste. O foco do projeto é a refatoração do backend, incluindo o pipeline de dados e a API de consulta.
+**Estado atual.** Estamos estruturando a arquitetura do projeto, com foco no pipeline de dados e na API de consulta. O app na Vercel é uma demo de teste. O desenvolvimento do dashboard vem na próxima etapa.
 
 [Abrir a demo](https://alpargatas-impacto-educacional.vercel.app/)
 
