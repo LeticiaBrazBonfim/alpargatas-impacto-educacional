@@ -6,7 +6,7 @@ from pathlib import PurePosixPath
 from subprocess import check_output
 
 
-EXTRATO_PUBLICO = "data/public/projetos_ia_presenca.csv"
+EXTRATO_PUBLICO = "aplicacao/web/fontes-presenca.csv"
 PASTAS_LOCAIS = {
     ".venv",
     "venv",
@@ -85,26 +85,26 @@ def main() -> int:
     manifesto = loads(check_output(["git", "show", ":aplicacao/fontes_publicas.json"]))
     nome_extrato = PurePosixPath(EXTRATO_PUBLICO).name
     arquivos_publicos = {
-        EXTRATO_PUBLICO
-        if nome == nome_extrato
-        else f"data/public/raw/{nome}": hash_esperado
-        for fonte in manifesto["fontes"]
+        EXTRATO_PUBLICO if nome == nome_extrato else f"data/raw/{nome}": hash_esperado
+        for grupo in ("fontes", "fontes_complementares")
+        for fonte in manifesto[grupo]
         for nome, hash_esperado in fonte["sha256"].items()
         if PurePosixPath(nome).name == nome
         and (nome == nome_extrato or nome.endswith((".xls", ".xlsx")))
     }
+    if EXTRATO_PUBLICO not in arquivos_publicos:
+        print("O extrato de presença pública deve constar no manifesto.")
+        return 1
     arquivos_publicos.update(
         {
-            f"data/public/complementares/{nome}": hash_esperado
-            for fonte in manifesto["fontes_complementares"]
-            for nome, hash_esperado in fonte["sha256"].items()
-            if PurePosixPath(nome).name == nome
-            and nome.endswith((".xls", ".xlsx", ".geojson"))
+            f"data/processed/{nome}": hash_esperado
+            for nome, hash_esperado in manifesto["sha256_processados"].items()
+            if PurePosixPath(nome).name == nome and nome.endswith(".parquet")
         }
     )
 
     falhas = 0
-    ausentes = set(arquivos_publicos) | {EXTRATO_PUBLICO}
+    ausentes = set(arquivos_publicos)
     for entrada in entradas:
         metadados, bruto = entrada.split(b"\t", 1)
         modo, objeto, _ = metadados.decode("ascii").split()

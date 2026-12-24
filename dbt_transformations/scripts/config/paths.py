@@ -45,7 +45,7 @@ FILE_IDEB = RAW_DIR / "IDEB_anos_iniciais_2023.xlsx"
 
 FILE_PROJETOS_IA = RAW_DIR / "projetos_IA_2020-2025.xlsx"
 
-FILE_PROJETOS_PUBLICOS = DATA_DIR / "public" / "projetos_ia_presenca.csv"
+FILE_PROJETOS_PUBLICOS = PROJECT_ROOT / "aplicacao" / "web" / "fontes-presenca.csv"
 ANOS_EXTRATO_PUBLICO = tuple(range(2020, 2026))
 
 FILE_PIB = RAW_DIR / "PIB_municipios_2010-2023.xlsx"
