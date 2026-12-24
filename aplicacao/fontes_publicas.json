@@ -23,22 +23,13 @@
     },
     {
       "origem": "Presença do Instituto Alpargatas documentada em fontes abertas",
-      "acesso": "data/public/projetos_ia_presenca.csv",
+      "acesso": "aplicacao/web/fontes-presenca.csv",
       "sha256": {
-        "projetos_ia_presenca.csv": "409a680141c2808031033a57e4446348fc11804afb2d1fbd7be4f955c457ef62"
+        "fontes-presenca.csv": "409a680141c2808031033a57e4446348fc11804afb2d1fbd7be4f955c457ef62"
       }
     }
   ],
   "fontes_complementares": [
-    {
-      "origem": "IBGE — Divisão Territorial Brasileira de 2024: distritos, subdistritos e alterações distritais",
-      "acesso": "https://geoftp.ibge.gov.br/organizacao_do_territorio/estrutura_territorial/divisao_territorial/2024/DTB_2024.zip",
-      "sha256": {
-        "Distritos_novos_e_extintos.xls": "ea88fb440095f3ddd9459e90d6cca82b10e3e59ce1333b1c12540cd0e2d7c00b",
-        "RELATORIO_DTB_BRASIL_2024_DISTRITOS.xls": "fa3d217c1781fdd2e50f4b74e887166780952d12cbd3d3553ecd80728625d670",
-        "RELATORIO_DTB_BRASIL_2024_SUBDISTRITOS.xls": "3218bc6c785592d154dabe435584d93ba23dddeb3ded43c7afa1e86d6037bdeb"
-      }
-    },
     {
       "origem": "INEP — IDEB dos anos iniciais do Ensino Fundamental, edição 2023",
       "acesso": "https://www.gov.br/inep/pt-br/areas-de-atuacao/pesquisas-estatisticas-e-indicadores/ideb/resultados",
@@ -52,14 +43,12 @@
       "sha256": {
         "PIB_municipios_2010-2023.xlsx": "7bf207208d08805eed3d74ad8e71a5967ea7eb333be0adf007d4942c1697e47a"
       }
-    },
-    {
-      "origem": "Geodata BR — Contornos dos municípios brasileiros em GeoJSON com dados do IBGE",
-      "acesso": "https://github.com/tbrugz/geodata-br/blob/master/geojson/geojs-100-mun.json",
-      "licenca": "https://github.com/tbrugz/geodata-br/blob/master/LICENSE.md",
-      "sha256": {
-        "brasil_municipios.geojson": "8dff9ec76216198929c5a8a30d1576df0cd66d572d914c2376528c3849ec8d72"
-      }
     }
-  ]
+  ],
+  "sha256_processados": {
+    "dtb_municipios.parquet": "5005f12de5fa01e43ad27dafdc59e2a6bb3701cbc62cdad27039b086d794d00b",
+    "ideb_municipios.parquet": "bb5b2b07ad58e8ce391df2c5fc6527eedd226d1b602a0c9f0fd5f7ddc452305e",
+    "pib_municipios.parquet": "d89ef4e911705170cdc9053a8875d868a9994285352eb5a1b892769c673a8dc8",
+    "taxa_distorcao.parquet": "2261846004a4c63352d155bddfbaebd23691a8d10caa11941fcfa542999e1809"
+  }
 }

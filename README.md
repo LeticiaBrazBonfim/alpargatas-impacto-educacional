@@ -19,13 +19,13 @@ O objetivo do projeto é investigar como a distorção idade-série (TDI) evolui
 
 | Fonte | Cobertura | Uso | Arquivos |
 | --- | --- | --- | --- |
-| [IBGE — DTB complementar](https://geoftp.ibge.gov.br/organizacao_do_territorio/estrutura_territorial/divisao_territorial/2024/) | Edição de 2024 | Detalhamento territorial da mesma edição da DTB. | [Distritos](data/public/complementares/RELATORIO_DTB_BRASIL_2024_DISTRITOS.xls) · [Subdistritos](data/public/complementares/RELATORIO_DTB_BRASIL_2024_SUBDISTRITOS.xls) · [Distritos novos e extintos](data/public/complementares/Distritos_novos_e_extintos.xls) |
-| [INEP — IDEB dos anos iniciais](https://www.gov.br/inep/pt-br/areas-de-atuacao/pesquisas-estatisticas-e-indicadores/ideb/resultados) | 2005 a 2023 | Contexto educacional usado no estudo original. | [Planilha da edição de 2023](data/public/complementares/IDEB_anos_iniciais_2023.xlsx) |
-| [IBGE — PIB dos Municípios](https://www.ibge.gov.br/estatisticas/economicas/contas-nacionais/9088-produto-interno-bruto-dos-municipios.html?t=resultados) | 2010–2023 | Contexto econômico municipal. | [Base 2010–2023](data/public/complementares/PIB_municipios_2010-2023.xlsx) |
-| [Geodata BR — malha municipal](https://github.com/tbrugz/geodata-br) | Brasil | Contornos usados no mapa da versão original. | [GeoJSON](data/public/complementares/brasil_municipios.geojson) · [Licença CC0](https://github.com/tbrugz/geodata-br/blob/master/LICENSE.md) |
+| [IBGE — DTB complementar](https://geoftp.ibge.gov.br/organizacao_do_territorio/estrutura_territorial/divisao_territorial/2024/) | Edição de 2024 | Detalhamento territorial da mesma edição da DTB. | [Pacote oficial de 2024](https://geoftp.ibge.gov.br/organizacao_do_territorio/estrutura_territorial/divisao_territorial/2024/DTB_2024.zip) |
+| [INEP — IDEB dos anos iniciais](https://www.gov.br/inep/pt-br/areas-de-atuacao/pesquisas-estatisticas-e-indicadores/ideb/resultados) | 2005 a 2023 | Contexto educacional usado no estudo original. | [Planilha da edição de 2023](data/raw/IDEB_anos_iniciais_2023.xlsx) |
+| [IBGE — PIB dos Municípios](https://www.ibge.gov.br/estatisticas/economicas/contas-nacionais/9088-produto-interno-bruto-dos-municipios.html?t=resultados) | 2010–2023 | Contexto econômico municipal. | [Base 2010–2023](data/raw/PIB_municipios_2010-2023.xlsx) |
+| [Geodata BR — malha municipal](https://github.com/tbrugz/geodata-br) | Brasil | Contornos usados no mapa da versão original. | [GeoJSON na fonte](https://github.com/tbrugz/geodata-br/blob/master/geojson/geojs-100-mun.json) · [Licença CC0](https://github.com/tbrugz/geodata-br/blob/master/LICENSE.md) |
 | Instituto Alpargatas — registros institucionais | 2020 a 2025 | Registros de projetos e alcance usados no estudo acadêmico. | Acesso restrito |
 
-[Manifesto de fontes e hashes](aplicacao/fontes_publicas.json)
+As planilhas oficiais da [DTB municipal](data/raw/DTB_relatorio_br_municipios_2024.xls), da TDI, do IDEB e do PIB ficam em [`data/raw/`](data/raw/). Os quatro Parquets correspondentes ficam em [`data/processed/`](data/processed/). As pastas também podem conter a base institucional de projetos e seus derivados no ambiente local. O Git versiona somente os arquivos autorizados no manifesto. A demo usa o [CSV de presença pública com as referências](aplicacao/web/fontes-presenca.csv) diretamente da pasta da aplicação. [Manifesto de fontes e hashes](aplicacao/fontes_publicas.json)
 
 ## Arquitetura e Stack's
 
@@ -54,10 +54,8 @@ O objetivo do projeto é investigar como a distorção idade-série (TDI) evolui
 │   ├── pacote_publico.py           # Validação e empacotamento da base
 │   └── web/                       # HTML, CSS e JavaScript
 ├── data/
-│   └── public/
-│       ├── raw/                   # Planilhas da demo pública
-│       ├── complementares/        # DTB complementar, IDEB, PIB e malha
-│       └── projetos_ia_presenca.csv
+│   ├── raw/                       # Fontes brutas
+│   └── processed/                 # Parquets preparados
 ├── dbt_transformations/
 │   ├── scripts/                   # Ingestão, preparação e geração da base
 │   ├── models/
@@ -95,7 +93,7 @@ uv venv .venv --python 3.12 &&
   uv pip install --python "$python" -r requirements.txt -r aplicacao/requirements.txt
 ```
 
-O clone já traz a DTB e as sete planilhas de TDI em [`data/public/raw/`](data/public/raw/). O comando abaixo copia essas planilhas para uma pasta de trabalho separada. O atualizador lê o CSV de presença direto do checkout.
+O comando de geração da base copia a DTB municipal e as sete planilhas de TDI para uma pasta de trabalho separada. O atualizador lê o CSV de presença direto do checkout.
 
 ## Execução
 
@@ -106,7 +104,7 @@ mkdir -p data/work &&
   raiz=$(mktemp -d data/work/demo-XXXXXXXX) &&
   entradas="$raiz/publico/entradas" &&
   mkdir -p "$entradas" &&
-  cp data/public/raw/* "$entradas/" &&
+  cp data/raw/DTB_relatorio_br_municipios_2024.xls data/raw/TDI_MUNICIPIOS_{2019..2025}.xlsx "$entradas/" &&
   "$python" -B dbt_transformations/scripts/atualizar_base_consulta.py --raiz "$raiz" --ambiente publico &&
   ALPARGATAS_DUCKDB=$("$python" - "$raiz/publico/base" <<'PY'
 import json
@@ -130,6 +128,14 @@ O atualizador cria uma pasta por execução, prepara os dados, roda os testes db
 ```
 
 Abra [http://127.0.0.1:8000](http://127.0.0.1:8000). Para voltar ao terminal e rodar as validações, encerre o servidor com `Ctrl+C`. Para consultar outra versão, defina `ALPARGATAS_DUCKDB` com o caminho do banco e mantenha o manifesto correspondente na mesma pasta. A API confere o hash antes de abrir a base.
+
+### Gerar os Parquets públicos
+
+```bash
+"$python" -B dbt_transformations/scripts/gerar_parquets_publicos.py
+```
+
+O script lê as planilhas oficiais em `data/raw/` e recria os Parquets da DTB municipal, do IDEB, do PIB e da TDI em `data/processed/`. As sete planilhas anuais de TDI são consolidadas em um Parquet.
 
 ## Validação e operação
 

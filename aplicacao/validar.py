@@ -80,7 +80,7 @@ def validar():
     )
     assert sem["presenca"][0]["estado_presenca"] == "sem_registro"
     todos, _ = consultar("/api/analise?uf=PB&ano=2025&etapa=ANOS_INICIAIS")
-    with (RAIZ / "data/public/projetos_ia_presenca.csv").open(
+    with (RAIZ / "aplicacao/web/fontes-presenca.csv").open(
         encoding="utf-8-sig", newline=""
     ) as entrada:
         fontes = list(csv.DictReader(entrada))
