@@ -1,14 +1,17 @@
--- Grão: município no ano selecionado. A presença é independente da etapa.
+-- Grão: município no ano selecionado. As contagens são independentes da etapa.
 SELECT
     localidade.id_municipio,
     localidade.nome_municipio,
-    projetos.fonte_url,
+    projetos.nr_projetos,
+    projetos.nr_instituicoes,
+    projetos.nr_beneficiados,
     tdi.taxa_distorcao,
+    projetos.sk_localidade IS NOT NULL AS tem_registro_projetos,
     tdi.sk_localidade IS NOT NULL AS tem_linha_tdi
 FROM core.dim_localidade AS localidade
 INNER JOIN core.dim_calendario AS calendario
     ON calendario.ano_referencia = $2
-LEFT JOIN core.fato_projetos_ia AS projetos
+LEFT JOIN core.fato_projetos AS projetos
     ON
         localidade.sk_localidade = projetos.sk_localidade
         AND calendario.sk_calendario = projetos.sk_calendario

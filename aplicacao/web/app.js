@@ -10,7 +10,8 @@ const percentual = (valor) => valor == null ? "Indisponível" : `${numero.format
 const diferenca = (valor) => valor == null ? "Indisponível" :
   `${valor > 0 ? "+" : ""}${numero.format(valor)} p.p.`;
 let visao = "trajetoria";
-let municipioTrajetoria = "2504009";
+let municipioTrajetoria = "2512705";
+let cenario = {natureza: null, anos: []};
 let pedidoTerritorio = 0;
 let pedidoAnalise = 0;
 
@@ -97,7 +98,7 @@ function renderizarGrafico(serie) {
     return;
   }
   const svg = elementoSvg("svg", {viewBox: "0 0 640 270", role: "img",
-    "aria-label": "Evolução da TDI municipal e da mediana da UF. Valores detalhados na tabela abaixo."});
+    "aria-label": "Evolução da TDI municipal, mediana da UF e anos com projetos. Valores detalhados na tabela abaixo."});
   const valores = serie.flatMap((l) => [l.taxa_distorcao, l.mediana_uf]).filter((v) => v != null);
   const teto = Math.max(10, Math.ceil(Math.max(0, ...valores) / 10) * 10);
   const x = (i) => serie.length === 1 ? 340 : 52 + i * 560 / (serie.length - 1);
@@ -107,8 +108,14 @@ function renderizarGrafico(serie) {
     svg.append(elementoSvg("line", {x1: 52, x2: 612, y1: y(v), y2: y(v), stroke: "#e1e6ee"}));
     svg.append(elementoSvg("text", {x: 44, y: y(v) + 4, "text-anchor": "end", fill: "#475467", "font-size": 12}, `${numero.format(v)}%`));
   }
-  serie.forEach((l, i) => svg.append(elementoSvg("text",
-    {x: x(i), y: 255, "text-anchor": "middle", fill: "#475467", "font-size": 12}, String(l.ano))));
+  serie.forEach((l, i) => {
+    if (l.tem_projeto) {
+      svg.append(elementoSvg("line", {x1: x(i), x2: x(i), y1: 20, y2: 232,
+        stroke: "#9a5116", "stroke-width": 2, "stroke-dasharray": "5 4"}));
+    }
+    svg.append(elementoSvg("text", {x: x(i), y: 255, "text-anchor": "middle",
+      fill: "#475467", "font-size": 12}, String(l.ano)));
+  });
   for (const [campo, cor] of [["mediana_uf", "#087f8c"], ["taxa_distorcao", "#3641d6"]]) {
     let anterior = null;
     serie.forEach((l, i) => {
@@ -132,40 +139,52 @@ function renderizarTrajetoria(serie) {
   for (const linha of serie) {
     const tr = document.createElement("tr");
     for (const texto of [linha.ano, percentual(linha.taxa_distorcao), percentual(linha.mediana_uf),
-      diferenca(linha.diferenca_pp), `${linha.municipios_com_tdi} de ${linha.municipios_edicao}`]) {
+      diferenca(linha.diferenca_pp), `${linha.municipios_com_tdi} de ${linha.municipios_edicao}`, linha.tem_projeto ? "Sim" : "—"]) {
       tr.append(celula(texto));
     }
     corpo.append(tr);
   }
 }
 
+function atualizarOrigem() {
+  const real = cenario.natureza === "real";
+  $("#modo-base").textContent = real ? "Demonstração real local" : "Projetos sintéticos";
+  $("#aviso-origem").textContent = real
+    ? "Demonstração real local. Os projetos, instituições e beneficiados vêm dos totais informados na planilha do Instituto. A TDI é do INEP."
+    : "Projetos sintéticos. Os quantitativos são fictícios e as anomalias implantadas favorecem a associação com quedas da TDI. As taxas são oficiais do INEP.";
+  $("#legenda-projetos").textContent = real ? "Ano com projetos informados" : "Ano com projetos fictícios";
+  $("#metodo-projetos").textContent = real
+    ? "A fonte institucional cobre 2020 a 2025. As contagens são os totais informados por município e ano. A fonte não confirma a deduplicação de pessoas ou instituições entre ações."
+    : "A simulação cobre 2019 a 2025 e seleciona quedas atípicas em relação à UF. Em 2025, os projetos fictícios coincidem com a queda observada entre 2024 e 2025. A associação foi planejada para demonstrar o painel.";
+}
+
 function renderizarPresenca(linhas) {
   const corpo = $("#registros");
   corpo.replaceChildren();
-  const contagem = linhas.filter((l) => l.estado_presenca === "documentada").length;
-  $("#resumo-presenca").textContent = ano.value === "2019" ? "Ano fora do período do extrato público." :
-    `${contagem} de ${linhas.length} municípios com presença documentada neste recorte.`;
-  const nomes = {documentada: "Documentada", sem_registro: "Sem registro no recorte público",
-    fora_periodo: "Fora do período do extrato"};
+  const contagem = linhas.filter((l) => l.tem_registro_projetos).length;
+  $("#resumo-presenca").textContent = !cenario.anos.includes(Number(ano.value))
+    ? "Ano fora da cobertura da fonte de projetos."
+    : contagem + " de " + linhas.length + " municípios com registro neste recorte.";
+  const nomes = {
+    simulada: "Simulado", registrada: "Informado", sem_registro: "Sem registro",
+    fora_periodo: "Fora da cobertura"
+  };
   const ordenadas = [...linhas].sort((a, b) =>
-    Number(b.estado_presenca === "documentada") - Number(a.estado_presenca === "documentada"));
+    Number(b.tem_registro_projetos) - Number(a.tem_registro_projetos) ||
+    (b.nr_projetos ?? 0) - (a.nr_projetos ?? 0));
   for (const linha of ordenadas) {
     const tr = document.createElement("tr");
     tr.append(celula(linha.nome_municipio));
     const estado = celula("");
     const selo = document.createElement("span");
-    selo.className = `pill ${linha.estado_presenca}`;
+    selo.className = "pill " + linha.estado_presenca;
     selo.textContent = nomes[linha.estado_presenca];
     estado.append(selo);
-    tr.append(estado, celula(percentual(linha.taxa_distorcao)));
-    const fonte = celula("—");
-    if (linha.fonte_url && /^https?:\/\//i.test(linha.fonte_url)) {
-      const link = document.createElement("a");
-      link.href = linha.fonte_url;
-      link.textContent = "Abrir evidência";
-      fonte.replaceChildren(link);
+    tr.append(estado);
+    for (const valor of [linha.nr_projetos, linha.nr_instituicoes, linha.nr_beneficiados]) {
+      tr.append(celula(valor == null ? "—" : numero.format(valor)));
     }
-    tr.append(fonte);
+    tr.append(celula(percentual(linha.taxa_distorcao)));
     corpo.append(tr);
   }
 }
@@ -184,6 +203,8 @@ async function consultar() {
     const dados = await obter(`/api/analise?${parametros}`);
     if (pedido !== pedidoAnalise) return;
     $("#versao").textContent = dados.versao;
+    cenario = dados.cenario_projetos;
+    atualizarOrigem();
     if (visao === "trajetoria") renderizarTrajetoria(dados.trajetoria);
     else renderizarPresenca(dados.presenca);
     status.textContent = "Consulta atualizada.";
@@ -207,10 +228,10 @@ document.querySelectorAll("[data-visao]").forEach((botao) => {
     });
     $("#trajetoria").hidden = visao !== "trajetoria";
     $("#presenca").hidden = visao !== "presenca";
-    $("#titulo").textContent = visao === "trajetoria" ? "Trajetória da distorção idade-série" : "Presença documentada";
+    $("#titulo").textContent = visao === "trajetoria" ? "Trajetória da distorção idade-série" : "Projetos e alcance";
     $("#descricao").textContent = visao === "trajetoria" ?
       "Compare a taxa municipal com a mediana dos municípios da mesma UF, na mesma edição e etapa." :
-      "Explore os registros públicos de atuação do Instituto por município e ano.";
+      "Veja os quantitativos por município e ano ao lado da TDI oficial.";
     carregarMunicipios(visao === "trajetoria" ? municipioTrajetoria : "");
   });
 });

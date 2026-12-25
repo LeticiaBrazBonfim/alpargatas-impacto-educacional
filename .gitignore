@@ -26,13 +26,18 @@
 !/data/raw/TDI_MUNICIPIOS_2023.xlsx
 !/data/raw/TDI_MUNICIPIOS_2024.xlsx
 !/data/raw/TDI_MUNICIPIOS_2025.xlsx
+# Planilha institucional de uso local.
+/data/raw/projetos-IA_2020-2025.xlsx
 
 !/data/processed/
 /data/processed/*
 !/data/processed/dtb_municipios.parquet
 !/data/processed/ideb_municipios.parquet
 !/data/processed/pib_municipios.parquet
+!/data/processed/projetos_sinteticos.parquet
 !/data/processed/taxa_distorcao.parquet
+# Extrato institucional de uso local.
+/data/processed/projetos_reais.parquet
 
 ########################################
 # PYTHON / VENV

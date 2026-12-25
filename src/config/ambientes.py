@@ -19,8 +19,10 @@ def pertence_ao_ambiente(caminho: Path, ambiente: str) -> bool:
 def configurar(raiz: Path, ambiente: str, nomes: tuple[str, ...]) -> tuple[Path, Path]:
     raiz = raiz.absolute()
     conferir_caminho(raiz)
-    if any(pertence_ao_ambiente(raiz, modo) for modo in AMBIENTES):
-        raise ValueError("A raiz deve conter os ambientes publico e privado.")
+    if ambiente not in AMBIENTES:
+        raise ValueError("Selecione um ambiente de preparação válido.")
+    if any(pertence_ao_ambiente(raiz, modo) for modo in ("publico", "privado")):
+        raise ValueError("Indique a pasta que contém o diretório do ambiente.")
 
     pasta = raiz / ambiente
     entradas, destino = pasta / "entradas", pasta / "base"
@@ -41,25 +43,10 @@ def configurar(raiz: Path, ambiente: str, nomes: tuple[str, ...]) -> tuple[Path,
     return entradas, destino
 
 
-def validar_preparacao(
-    raw: Path, processed: Path, ambiente: str, usa_projetos_academicos: bool
-) -> None:
+def validar_preparacao(raw: Path, processed: Path, ambiente: str) -> None:
     for pasta in (raw, processed):
         conferir_caminho(pasta)
-    if ambiente == "privado" or usa_projetos_academicos:
-        execucao = raw.absolute().parent
-        if (
-            ambiente != "privado"
-            or raw.name != "raw"
-            or processed.absolute() != execucao / "processed"
-            or tuple(parte.casefold() for parte in execucao.parts[-4:-1])
-            != ("privado", "base", "execucoes")
-            or pertence_ao_ambiente(execucao, "publico")
-        ):
-            raise ValueError(
-                "A preparação acadêmica exige uma execução em privado/base/execucoes."
-            )
-    elif any(pertence_ao_ambiente(pasta, "privado") for pasta in (raw, processed)):
-        raise ValueError(
-            "A preparação pública exige entradas e saídas fora do ambiente privado."
-        )
+    if ambiente != "publico" or any(
+        pertence_ao_ambiente(pasta, "privado") for pasta in (raw, processed)
+    ):
+        raise ValueError("A preparação pública exige diretórios de trabalho públicos.")

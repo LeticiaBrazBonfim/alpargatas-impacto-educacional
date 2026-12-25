@@ -9,6 +9,7 @@ import config.paths as pth
 from config.ambientes import conferir_caminho
 from data_ingestion import ler_dtb, ler_ideb, ler_pib, ler_taxa_distorcao
 from data_processing import limpar_colunas_texto_alvo
+from gerar_projetos_sinteticos import gerar_projetos_sinteticos
 from main import salvar_parquet
 
 
@@ -26,8 +27,6 @@ def main() -> None:
     for grupo in ("fontes", "fontes_complementares"):
         for fonte in manifesto[grupo]:
             for nome, hash_esperado in fonte["sha256"].items():
-                if nome == pth.FILE_PROJETOS_PUBLICOS.name:
-                    continue
                 if Path(nome).name != nome:
                     raise ValueError(f"Nome de arquivo inválido: {nome}")
                 arquivo = raw / nome
@@ -48,14 +47,13 @@ def main() -> None:
             ),
             pasta / pth.FILE_DTB_PROCESSED.name,
         )
+        tdi = limpar_colunas_texto_alvo(
+            ler_taxa_distorcao([raw / arquivo.name for arquivo in pth.ARQUIVOS_TDI]),
+            ["NO_MUNICIPIO", "NO_DEPENDENCIA"],
+        )
+        salvar_parquet(tdi, pasta / pth.FILE_TDI_PROCESSED.name)
         salvar_parquet(
-            limpar_colunas_texto_alvo(
-                ler_taxa_distorcao(
-                    [raw / arquivo.name for arquivo in pth.ARQUIVOS_TDI]
-                ),
-                ["NO_MUNICIPIO", "NO_DEPENDENCIA"],
-            ),
-            pasta / pth.FILE_TDI_PROCESSED.name,
+            gerar_projetos_sinteticos(tdi), pasta / pth.FILE_PROJETOS_SINTETICOS.name
         )
         salvar_parquet(
             limpar_colunas_texto_alvo(

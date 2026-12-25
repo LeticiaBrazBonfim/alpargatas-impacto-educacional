@@ -10,12 +10,10 @@ sources:
         description: "Diretório Territorial Brasileiro (IBGE)."
       - name: pib_municipios
         description: "Produto Interno Bruto municipal (IBGE)."
-      - name: projetos_ia_publicos
-        description: "Parquet de presença do Instituto Alpargatas, preparado exclusivamente a partir de fontes abertas."
-      - name: projetos_ia_academico
-        description: "Parquet restrito da reconciliação acadêmica, no grão município e ano."
-        config:
-          enabled: "{{ env_var('DBT_AMBIENTE', 'publico') == 'privado' }}"
+      - name: projetos_municipais
+        description: "Projetos e alcance informado ou simulado por município e ano."
+        meta:
+          external_location: "{{ env_var('DBT_PROCESSED_DIR') }}/{{ env_var('DBT_PROJETOS_ARQUIVO', 'projetos_sinteticos.parquet') }}"
       - name: ideb_municipios
         description: "Índice de Desenvolvimento da Educação Básica (INEP)."
       - name: taxa_distorcao

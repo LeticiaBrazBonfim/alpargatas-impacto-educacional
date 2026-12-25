@@ -76,7 +76,7 @@ th { font-size: .78rem; color: var(--muted); font-weight: 650; background: #f7f8
 th, td { padding: .75rem .65rem; border-bottom: 1px solid var(--line); vertical-align: top; }
 tbody tr:last-child td { border-bottom: 0; }
 .pill { display: inline-block; border-radius: 100px; padding: .18rem .55rem; font-size: .78rem; font-weight: 650; background: #edf0f5; color: var(--muted); }
-.pill.documentada { background: #dff4ef; color: #076254; }
+.pill.simulada, .pill.registrada { background: #dff4ef; color: #076254; }
 .sources p:last-child { margin-bottom: 0; }
 @media (max-width: 1050px) {
   .layout { grid-template-columns: 200px minmax(0, 1fr); }
@@ -99,3 +99,6 @@ tbody tr:last-child td { border-bottom: 0; }
   #aplicar { width: 100%; }
   #grafico svg text { font-size: 27px; }
 }
+
+.aviso-cenario { border-left: 3px solid #9a5116; padding-left: .75rem; }
+.swatch.simulacao { height: 0; border-top: 2px dashed #9a5116; border-radius: 0; }

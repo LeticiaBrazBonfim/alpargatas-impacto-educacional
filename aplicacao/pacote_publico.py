@@ -9,6 +9,7 @@ from sys import path
 from tempfile import TemporaryDirectory
 
 import duckdb
+from pandas import read_parquet
 
 
 PROJETO = Path(__file__).resolve().parent.parent
@@ -34,6 +35,11 @@ def conferir_pasta(pasta: Path, nomes: set[str]) -> None:
 def validar_referencia(referencia: Path, execucao: Path, lista: dict) -> dict:
     conferir_pasta(referencia, set(lista["arquivos_pacote"]))
     manifesto = loads((referencia / "manifesto.json").read_text(encoding="utf-8"))
+    if (
+        manifesto.get("fontes", {}).get("Projetos municipais", {}).get("natureza")
+        != "sintetica"
+    ):
+        raise ValueError("O pacote público aceita apenas projetos sintéticos.")
     if manifesto.get("versao") != referencia.name:
         raise ValueError("O identificador da referência diverge do manifesto.")
 
@@ -42,7 +48,8 @@ def validar_referencia(referencia: Path, execucao: Path, lista: dict) -> dict:
         for fonte in lista["fontes"]
         for nome, hash_ in fonte["sha256"].items()
     }
-    extrato = base.FILE_PROJETOS_PUBLICOS
+    cenarios = execucao / "processed" / base.FILE_PROJETOS_SINTETICOS.name
+    aprovadas[cenarios.name] = lista["sha256_processados"][cenarios.name]
     planilhas = (base.FILE_DTB, *base.ARQUIVOS_TDI)
     entradas = manifesto.get("sha256_entradas", {})
     if (
@@ -54,11 +61,11 @@ def validar_referencia(referencia: Path, execucao: Path, lista: dict) -> dict:
     raw = execucao / "raw"
     conferir_pasta(raw, {arquivo.name for arquivo in planilhas})
     core = execucao / "core.duckdb"
-    for arquivo in (extrato, core):
+    for arquivo in (cenarios, core):
         ambientes.conferir_caminho(arquivo)
     observadas = {
         arquivo.name: base.sha256(arquivo)
-        for arquivo in (extrato, *(raw / arquivo.name for arquivo in planilhas))
+        for arquivo in (cenarios, *(raw / arquivo.name for arquivo in planilhas))
     }
     if observadas != aprovadas or base.sha256(core) != entradas["core.duckdb"]:
         raise ValueError("As entradas locais divergem da procedência registrada.")
@@ -73,7 +80,7 @@ def validar_referencia(referencia: Path, execucao: Path, lista: dict) -> dict:
     ):
         raise ValueError("O DuckDB diverge do manifesto de referência.")
     tabelas, tipos = base.ler_core(core)
-    fontes = base.validar_recorte(tabelas)
+    fontes = base.validar_recorte(tabelas, read_parquet(cenarios))
     inventario = {
         nome: {
             "linhas": len(dados),

@@ -1,24 +1,6 @@
 version: 2
 
 models:
-  - name: fato_projetos_ia_academico
-    description: "Fato restrito da reconciliação acadêmica, com uma linha por município e ano."
-    columns:
-      - name: sk_localidade
-        description: "Chave da dimensão de localidade."
-        tests:
-          - not_null
-      - name: sk_calendario
-        description: "Chave da dimensão de calendário."
-        tests:
-          - not_null
-      - name: ano
-        description: "Ano da aba de origem da planilha acadêmica."
-        tests:
-          - not_null
-      - name: projeto_registrado
-        description: "Estado reconciliado de presença, zero confirmado ou informação indeterminada."
-
   - name: dim_localidade
     description: |
       Dimensão de Localidade (Município).
@@ -116,10 +98,9 @@ models:
           - unique
           - not_null
 
-  - name: fato_projetos_ia
+  - name: fato_projetos
     description: |
-      Presença documentada do Instituto Alpargatas em fontes abertas.
-      Cada linha indica presença registrada para um município e ano. Uma lacuna indica ausência de registro no extrato.
+      Projetos e alcance por município e ano. A natureza é definida na base de consulta.
     columns:
       - name: sk_localidade
         description: "Foreign Key para dim_localidade."
@@ -144,8 +125,16 @@ models:
         tests:
           - not_null
 
-      - name: fonte_url
-        description: "Endereço da publicação que documenta a presença no município e ano."
+      - name: nr_projetos
+        description: "Contagem de projetos informada pela fonte ou gerada na simulação."
+        tests:
+          - not_null
+      - name: nr_instituicoes
+        description: "Contagem de instituições informada ou simulada."
+        tests:
+          - not_null
+      - name: nr_beneficiados
+        description: "Contagem de beneficiados informada ou simulada."
         tests:
           - not_null
 

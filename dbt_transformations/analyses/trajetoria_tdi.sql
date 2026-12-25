@@ -31,12 +31,14 @@ taxas_com_referencia AS (
 ),
 
 -- A presença é resolvida no seu próprio grão antes de compor a trajetória.
-presencas_documentadas AS (
+projetos_municipais AS (
     SELECT
         localidade.id_municipio,
         calendario.ano_referencia AS ano,
-        presenca.fonte_url
-    FROM fato_projetos_ia AS presenca
+        presenca.nr_projetos,
+        presenca.nr_instituicoes,
+        presenca.nr_beneficiados
+    FROM fato_projetos AS presenca
     INNER JOIN dim_localidade AS localidade
         ON presenca.sk_localidade = localidade.sk_localidade
     INNER JOIN dim_calendario AS calendario
@@ -53,11 +55,13 @@ SELECT
     referencia.mediana_uf,
     referencia.municipios_com_tdi,
     referencia.municipios_edicao,
-    projetos.fonte_url,
+    projetos.nr_projetos,
+    projetos.nr_instituicoes,
+    projetos.nr_beneficiados,
     referencia.taxa_distorcao - referencia.mediana_uf AS diferenca_pp
 FROM taxas_com_referencia AS referencia
--- A evidência é contexto nas duas etapas. A cobertura de projetos usa o fato no grão município e ano.
-LEFT JOIN presencas_documentadas AS projetos
+-- As contagens aparecem nas duas etapas. Conte projetos no grão município e ano.
+LEFT JOIN projetos_municipais AS projetos
     ON
         referencia.id_municipio = projetos.id_municipio
         AND referencia.ano = projetos.ano;

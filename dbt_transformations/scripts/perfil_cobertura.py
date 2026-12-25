@@ -1,3 +1,4 @@
+import sys
 from argparse import ArgumentParser
 from pathlib import Path
 
@@ -6,17 +7,20 @@ import pandas as pd
 from openpyxl import load_workbook
 from pyarrow.parquet import ParquetFile
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "src"))
+
 from config.paths import (
-    ANOS_EXTRATO_PUBLICO,
+    ANOS_PROJETOS_SINTETICOS,
     ANOS_TDI,
     ARQUIVOS_TDI,
     EDICAO_DTB,
     FILE_DTB,
-    FILE_PROJETOS_PUBLICOS,
+    FILE_PROJETOS_SINTETICOS,
 )
 from data_ingestion import ler_dtb
 from data_processing import limpar_colunas_texto_alvo, tratar_texto
-from projetos_ia import ler_presenca_publica
+from gerar_projetos_sinteticos import selecionar_cenarios
+from projetos_municipais import METRICAS
 
 
 ANO = "ano"
@@ -216,11 +220,11 @@ def cruzar_estados(total: pd.DataFrame, projetos: pd.DataFrame) -> pd.DataFrame:
     estados["estado_tdi"] = "TAXA_OBSERVADA"
     estados.loc[estados[TAXA].isna(), "estado_tdi"] = "TAXA_INDISPONIVEL"
     estados.loc[estados[TAXA].eq(0), "estado_tdi"] = "ZERO_OBSERVADO"
-    estados["estado_projetos"] = "SEM_REGISTRO_NO_RECORTE_PUBLICO"
-    estados.loc[~estados[ANO].isin(ANOS_EXTRATO_PUBLICO), "estado_projetos"] = (
-        "FORA_PERIODO_EXTRATO"
+    estados["estado_projetos"] = "SEM_SIMULACAO"
+    estados.loc[~estados[ANO].isin(ANOS_PROJETOS_SINTETICOS), "estado_projetos"] = (
+        "FORA_JANELA_SIMULADA"
     )
-    estados.loc[estados["fonte_url"].notna(), "estado_projetos"] = "PRESENCA_REGISTRADA"
+    estados.loc[estados["nr_projetos"].notna(), "estado_projetos"] = "ATUACAO_SIMULADA"
     return estados
 
 
@@ -228,30 +232,26 @@ def perfilar_projetos(estados: pd.DataFrame, projetos: pd.DataFrame) -> pd.DataF
     municipios = estados.drop_duplicates(CHAVE_PROJETOS)
     municipios = municipios.assign(
         municipios_edicao=1,
-        presencas_documentadas=municipios.estado_projetos.eq("PRESENCA_REGISTRADA"),
-        sem_registro_no_recorte=municipios.estado_projetos.eq(
-            "SEM_REGISTRO_NO_RECORTE_PUBLICO"
-        ),
-        fora_periodo_extrato=municipios.estado_projetos.eq("FORA_PERIODO_EXTRATO"),
+        atuacoes_simuladas=municipios.estado_projetos.eq("ATUACAO_SIMULADA"),
+        sem_simulacao=municipios.estado_projetos.eq("SEM_SIMULACAO"),
+        fora_janela_simulada=municipios.estado_projetos.eq("FORA_JANELA_SIMULADA"),
     )
     campos = [
         "municipios_edicao",
-        "presencas_documentadas",
-        "sem_registro_no_recorte",
-        "fora_periodo_extrato",
+        "atuacoes_simuladas",
+        "sem_simulacao",
+        "fora_janela_simulada",
     ]
     grupos = municipios.groupby([ANO, UF], as_index=False)[campos].sum()
     nacional = (
         municipios.groupby(ANO, as_index=False)[campos].sum().assign(**{UF: "BR"})
     )
     perfil = pd.concat([nacional, grupos], ignore_index=True)
-    if perfil.loc[perfil[UF].eq("BR"), "presencas_documentadas"].sum() != len(projetos):
-        raise ValueError(
-            "Há chaves do extrato público sem município e ano no universo do INEP."
-        )
-    denominador = perfil["municipios_edicao"] - perfil["fora_periodo_extrato"]
-    perfil["pct_municipios_com_registro"] = (
-        100 * perfil["presencas_documentadas"] / denominador.where(denominador.gt(0))
+    if perfil.loc[perfil[UF].eq("BR"), "atuacoes_simuladas"].sum() != len(projetos):
+        raise ValueError("Há cenários sem município e ano no universo oficial da TDI.")
+    denominador = perfil["municipios_edicao"] - perfil["fora_janela_simulada"]
+    perfil["pct_municipios_com_simulacao"] = (
+        100 * perfil["atuacoes_simuladas"] / denominador.where(denominador.gt(0))
     )
     return perfil.sort_values([ANO, UF])
 
@@ -281,7 +281,12 @@ def apurar(execucao: Path) -> dict[str, pd.DataFrame]:
     normalizado = limpar_colunas_texto_alvo(
         dtb, ["NOME_UF", "NOME_MUNICIPIO", "NOME_REGIAO_GEOGRAFICA_IMEDIATA"]
     )
-    projetos = ler_presenca_publica(FILE_PROJETOS_PUBLICOS, dtb)
+    arquivo_parquet = processed / "taxa_distorcao.parquet"
+    cenarios = selecionar_cenarios(
+        pd.read_parquet(arquivo_parquet, columns=[*COLUNAS_INEP, *ETAPAS])
+    )
+    projetos = cenarios[[*CHAVE_PROJETOS, *METRICAS]]
+    projetos_parquet = pd.read_parquet(processed / FILE_PROJETOS_SINTETICOS.name)
     modelos_tdi = {
         "TOTAL/TOTAL": "fato_taxa_distorcao_municipio",
         "rede_categoria": "fato_taxa_distorcao_rede_categoria",
@@ -307,7 +312,7 @@ def apurar(execucao: Path) -> dict[str, pd.DataFrame]:
             localidade,
         ]
         fato_projetos = (
-            core.table("fato_projetos_ia")
+            core.table("fato_projetos")
             .df()
             .merge(
                 localidade[["sk_localidade", ID]],
@@ -326,11 +331,13 @@ def apurar(execucao: Path) -> dict[str, pd.DataFrame]:
             raise ValueError(
                 "O ano no fato de projetos diverge da dimensão calendário."
             )
-        projetos_core = fato_projetos[[*CHAVE_PROJETOS, "fonte_url"]]
+        projetos_core = fato_projetos[[*CHAVE_PROJETOS, *METRICAS]]
         quadros_projetos = [
             projetos,
-            pd.read_parquet(processed / "projetos_ia_publicos.parquet"),
-            staging.table("projetos_ia").df().rename(columns={"ano_competencia": ANO}),
+            projetos_parquet,
+            staging.table("projetos_municipais")
+            .df()
+            .rename(columns={"ano_competencia": ANO}),
             fato_projetos,
         ]
         transicoes = ["entrada → Parquet", "Parquet → staging", "staging → core"]
@@ -346,17 +353,16 @@ def apurar(execucao: Path) -> dict[str, pd.DataFrame]:
             entrada, saida = quadros_projetos[i : i + 2]
             reconciliacoes.append(
                 reconciliar(
-                    entrada[[*CHAVE_PROJETOS, "fonte_url"]],
+                    entrada[[*CHAVE_PROJETOS, *METRICAS]],
                     saida,
                     CHAVE_PROJETOS,
-                    "Projetos públicos",
-                    transicao,
+                    "Projetos sintéticos",
+                    "geração → Parquet" if i == 0 else transicao,
                 )
             )
 
         comparacao_tdi = [*CHAVE_TDI, UF, "nome_municipio", TAXA]
         estagio_tdi = staging.table("taxa_distorcao")
-        arquivo_parquet = processed / "taxa_distorcao.parquet"
         rede_perfil = sorted(set(redes[REDE]) - {"DESCONHECIDO"})
         linhas_core = dict.fromkeys(modelos_tdi, 0)
         for ano, arquivo in zip(ANOS_TDI, ARQUIVOS_TDI, strict=True):
@@ -468,6 +474,7 @@ def apurar(execucao: Path) -> dict[str, pd.DataFrame]:
         "reconciliacao": pd.concat(reconciliacoes, ignore_index=True),
         "leituras_tdi": pd.DataFrame(leituras),
         "cobertura_tdi": pd.concat(perfis, ignore_index=True),
+        "cenarios_sinteticos": cenarios,
         "cobertura_projetos": perfilar_projetos(estados_municipais, projetos),
         "estados_municipais": estados_municipais.sort_values([ANO, UF, ID, ETAPA]),
     }

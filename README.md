@@ -1,43 +1,50 @@
 # Impacto Educacional Instituto Alpargatas
 
-O objetivo do projeto é investigar como a distorção idade-série (TDI) evoluiu nos municípios onde o Instituto Alpargatas tem atuação documentada. A análise acompanha os anos anteriores à atuação, os anos com registro e os anos seguintes, conforme a cobertura dos dados. Essa comparação descreve a trajetória dos municípios e serve de ponto de partida para investigar o possível impacto dos projetos. O estudo é acadêmico e independente, desenvolvido a partir da disciplina de Análise de Dados da UFPB.
+A demonstração acadêmica explora a evolução da distorção idade-série (TDI) nos municípios brasileiros e oferece uma demonstração sintética e uma demonstração local com os registros do Instituto Alpargatas. O projeto é independente e surgiu na disciplina de Análise de Dados da UFPB.
 
-**Estado atual:** O projeto atualmente esta em fase de estruturação da arquitetura, com foco no pipeline de dados e na API de consulta. O app atualmente público é uma demo de teste. O desenvolvimento do dashboard será a próxima etapa.
+**Demonstração sintética.** Os quantitativos de projetos, instituições e beneficiados são fictícios e cobrem **2019 a 2025**. As anomalias foram implantadas propositalmente para criar associações favoráveis com quedas da TDI. A TDI do INEP e a referência territorial do IBGE são oficiais.
 
-[● VISUALIZAR DEMO](https://alpargatas-impacto-educacional.vercel.app/)
+**Demonstração real local.** Usa os totais informados na planilha institucional de **2020 a 2025**. Em 2019, somente a TDI está disponível. A planilha fica em `data/raw/`, seu Parquet em `data/processed/` e o banco local em `data/work/`.
 
-## Dashboard --demo
+## Painel de demonstração
 
-- **Trajetória da TDI.** Selecione um município e veja a taxa dos anos iniciais ou finais do Ensino Fundamental, com a mediana da UF e a diferença em pontos percentuais.
-- **Presença documentada.** Consulte onde e quando há registro público de atuação do Instituto. Cada registro tem um link para a fonte.
-
-![Trajetória da TDI em Campina Grande](docs/imagens/trajetoria.jpg)
-
-[Ver a tela de presença documentada](docs/imagens/presenca.jpg)
+- **Trajetória da TDI.** Consulte os anos iniciais ou finais do Ensino Fundamental, a mediana dos municípios da UF e a diferença em pontos percentuais. A linha tracejada marca o ano com projetos.
+- **Projetos e alcance.** Veja o número de projetos, instituições e beneficiados por município e ano ao lado da TDI oficial. A interface identifica se os quantitativos são simulados ou informados pela fonte.
 
 ## Dados e Metodologia
 
 | Fonte | Cobertura | Uso | Arquivos |
 | --- | --- | --- | --- |
 | [IBGE — DTB complementar](https://geoftp.ibge.gov.br/organizacao_do_territorio/estrutura_territorial/divisao_territorial/2024/) | Edição de 2024 | Detalhamento territorial da mesma edição da DTB. | [Pacote oficial de 2024](https://geoftp.ibge.gov.br/organizacao_do_territorio/estrutura_territorial/divisao_territorial/2024/DTB_2024.zip) |
+| [INEP — TDI municipal](https://www.gov.br/inep/pt-br/acesso-a-informacao/dados-abertos/indicadores-educacionais/taxas-de-distorcao-idade-serie) | 2019 a 2025 | Taxas oficiais do Ensino Fundamental exibidas no painel e usadas na seleção dos cenários. | [Planilhas anuais](data/raw/) |
 | [INEP — IDEB dos anos iniciais](https://www.gov.br/inep/pt-br/areas-de-atuacao/pesquisas-estatisticas-e-indicadores/ideb/resultados) | 2005 a 2023 | Contexto educacional usado no estudo original. | [Planilha da edição de 2023](data/raw/IDEB_anos_iniciais_2023.xlsx) |
 | [IBGE — PIB dos Municípios](https://www.ibge.gov.br/estatisticas/economicas/contas-nacionais/9088-produto-interno-bruto-dos-municipios.html?t=resultados) | 2010–2023 | Contexto econômico municipal. | [Base 2010–2023](data/raw/PIB_municipios_2010-2023.xlsx) |
 | [Geodata BR — malha municipal](https://github.com/tbrugz/geodata-br) | Brasil | Contornos usados no mapa da versão original. | [GeoJSON na fonte](https://github.com/tbrugz/geodata-br/blob/master/geojson/geojs-100-mun.json) · [Licença CC0](https://github.com/tbrugz/geodata-br/blob/master/LICENSE.md) |
-| Instituto Alpargatas — registros institucionais | 2020 a 2025 | Registros de projetos e alcance usados no estudo acadêmico. | Acesso restrito |
+| Projetos sintéticos | 2019 a 2025 | Quantitativos fictícios de projetos, instituições e beneficiados, com cenários construídos a partir da TDI. | [Parquet sintético](data/processed/projetos_sinteticos.parquet) |
 
-As planilhas oficiais da [DTB municipal](data/raw/DTB_relatorio_br_municipios_2024.xls), da TDI, do IDEB e do PIB ficam em [`data/raw/`](data/raw/). Os quatro Parquets correspondentes ficam em [`data/processed/`](data/processed/). As pastas também podem conter a base institucional de projetos e seus derivados no ambiente local. O Git versiona somente os arquivos autorizados no manifesto. A demo usa o [CSV de presença pública com as referências](aplicacao/web/fontes-presenca.csv) diretamente da pasta da aplicação. [Manifesto de fontes e hashes](aplicacao/fontes_publicas.json)
+As planilhas oficiais ficam em [data/raw/](data/raw/). Os Parquets de DTB, TDI, IDEB, PIB e projetos sintéticos ficam em [data/processed/](data/processed/). [Manifesto de fontes e hashes](aplicacao/fontes_publicas.json)
+
+### Como os projetos fictícios foram gerados
+
+O [gerador](src/gerar_projetos_sinteticos.py) usa os agregados oficiais dos anos iniciais e finais em Total/Total. Uma queda elegível tem pelo menos 3 p.p. e supera em pelo menos 3 p.p. a mediana das quedas da mesma UF, na mesma etapa e no mesmo par de anos. Havendo um ano anterior, a queda precisa superar em 2 p.p. a queda anterior. Havendo um ano após a queda, a taxa pode voltar a subir no máximo 1 p.p.
+
+O ano fictício antecede a queda quando há uma edição seguinte. Em 2019, o critério usa a primeira transição disponível. Em 2024, o recorte usa a última transição disponível, sem observação posterior. Em 2025, o registro simulado é contemporâneo à queda de 2024 para 2025. Os municípios selecionados em 2024 são excluídos da seleção de 2025 para evitar reutilizar a mesma queda. São selecionados os três maiores excedentes por UF e ano, quando há casos suficientes.
+
+As contagens são geradas de forma determinística a partir da queda, do código municipal e do ano. O número de instituições cresce com o número de projetos, e o de beneficiados cresce com o de instituições. Em Remígio (PB), por exemplo, a simulação atribui **5 projetos, 8 instituições e 320 beneficiados** a 2022. A TDI oficial dos anos finais caiu de **38,1% em 2022** para **23,0% em 2023** e **21,1% em 2024**.
+
+Os dois extratos têm o mesmo grão e as mesmas colunas. Cada linha contém `id_municipio`, `ano`, `nr_projetos`, `nr_instituicoes` e `nr_beneficiados`. Na demonstração real, as contagens vêm das três colunas de total municipal de cada aba, até o subtotal anual, com identificação por município e UF na DTB. Os números representam o alcance informado, sem comprovação de pessoas ou instituições únicas entre ações. O build sintético registra o critério de cada seleção em `qualidade/cenarios_sinteticos.csv`. Uma avaliação de impacto exigiria um desenho causal.
 
 ## Arquitetura e Stack's
 
 | Etapa | Tecnologias e Função |
 | --- | --- |
-| Preparação | ![Python 3.12](https://img.shields.io/badge/Python-3.12-3776AB?logo=python&logoColor=white) ![pandas](https://img.shields.io/badge/pandas-150458?logo=pandas&logoColor=white) ![PyArrow](https://img.shields.io/badge/PyArrow-245781?logo=apachearrow&logoColor=white) ![openpyxl](https://img.shields.io/badge/openpyxl-217346) ![xlrd](https://img.shields.io/badge/xlrd-217346) ![Apache Parquet](https://img.shields.io/badge/Apache%20Parquet-245781?logo=apacheparquet&logoColor=white)<br>As planilhas e o CSV passam pela conferência de chaves municipais e são preparados em Parquet. |
+| Preparação | ![Python 3.12](https://img.shields.io/badge/Python-3.12-3776AB?logo=python&logoColor=white) ![pandas](https://img.shields.io/badge/pandas-150458?logo=pandas&logoColor=white) ![PyArrow](https://img.shields.io/badge/PyArrow-245781?logo=apachearrow&logoColor=white) ![openpyxl](https://img.shields.io/badge/openpyxl-217346) ![xlrd](https://img.shields.io/badge/xlrd-217346) ![Apache Parquet](https://img.shields.io/badge/Apache%20Parquet-245781?logo=apacheparquet&logoColor=white)<br>As planilhas oficiais são preparadas em Parquet e a TDI alimenta o gerador de projetos fictícios. |
 | Transformação | ![SQL](https://img.shields.io/badge/SQL-376791) ![dbt Core](https://img.shields.io/badge/dbt-Core-E15B3D) ![dbt-duckdb](https://img.shields.io/badge/dbt--duckdb-E15B3D) ![DuckDB](https://img.shields.io/badge/DuckDB-4D4800?logo=duckdb&logoColor=FFE800)<br>O dbt usa views no staging e materializa fatos e dimensões no DuckDB. |
-| Consulta | ![FastAPI](https://img.shields.io/badge/FastAPI-00796B?logo=fastapi&logoColor=white) ![Uvicorn](https://img.shields.io/badge/Uvicorn-00796B)<br>A API lê o DuckDB em modo somente leitura. O pacote público tem dois fatos, TDI e presença, e duas dimensões, município e ano. |
+| Consulta | ![FastAPI](https://img.shields.io/badge/FastAPI-00796B?logo=fastapi&logoColor=white) ![Uvicorn](https://img.shields.io/badge/Uvicorn-00796B)<br>A API lê o DuckDB em modo somente leitura. O pacote público tem dois fatos, TDI oficial e projetos municipais, e duas dimensões, município e ano. |
 | Interface | ![HTML](https://img.shields.io/badge/HTML-C54426?logo=html5&logoColor=white) ![CSS](https://img.shields.io/badge/CSS-663399?logo=css&logoColor=white) ![JavaScript](https://img.shields.io/badge/JavaScript-494000?logo=javascript&logoColor=F7DF1E) ![TailAdmin](https://img.shields.io/badge/TailAdmin-465FFF)<br>A interface exibe os resultados da API e usa componentes adaptados do TailAdmin HTML. |
 | Ambiente local | ![Git](https://img.shields.io/badge/Git-B63C23?logo=git&logoColor=white) ![uv](https://img.shields.io/badge/uv-6C3FB5?logo=uv&logoColor=white) ![Git Bash](https://img.shields.io/badge/Git%20Bash-235C99)<br>O Git obtém o código, o uv prepara o ambiente Python e o Git Bash executa os comandos do guia. |
 | Validação | ![GitHub Actions](https://img.shields.io/badge/GitHub%20Actions-1864AB?logo=githubactions&logoColor=white)<br>O workflow valida os arquivos versionados e os contratos com dados sintéticos em cada PR. |
-| Hospedagem | ![Vercel](https://img.shields.io/badge/Vercel-000000?logo=vercel&logoColor=white)<br>A Vercel hospeda a demo de teste. |
+| Hospedagem | ![Vercel](https://img.shields.io/badge/Vercel-000000?logo=vercel&logoColor=white)<br>A Vercel é a hospedagem prevista para a demonstração. |
 
 
 ## Estrutura do Projeto
@@ -55,16 +62,15 @@ As planilhas oficiais da [DTB municipal](data/raw/DTB_relatorio_br_municipios_20
 │   └── web/                       # HTML, CSS e JavaScript
 ├── data/
 │   ├── raw/                       # Fontes brutas
-│   └── processed/                 # Parquets preparados
+│   ├── processed/                 # Parquets preparados
+│   └── work/                      # Bancos e resultados de execução locais
 ├── dbt_transformations/
-│   ├── scripts/                   # Ingestão, preparação e geração da base
+│   ├── scripts/                   # Build dbt, reconciliação e base de consulta
 │   ├── models/
 │   │   ├── staging/               # Views por fonte
 │   │   └── core/                  # Fatos e dimensões no DuckDB
 │   └── tests/                     # Testes dbt e dados sintéticos
-├── docs/
-│   ├── evidencias/                # Registros de validação
-│   └── imagens/                   # Capturas do dashboard
+├── src/                           # Leitura e tratamento dos dados brutos em Parquet
 ├── requirements.txt               # Dependências do pipeline
 └── README.md
 ```
@@ -93,7 +99,7 @@ uv venv .venv --python 3.12 &&
   uv pip install --python "$python" -r requirements.txt -r aplicacao/requirements.txt
 ```
 
-O comando de geração da base copia a DTB municipal e as sete planilhas de TDI para uma pasta de trabalho separada. O atualizador lê o CSV de presença direto do checkout.
+O comando de geração da base copia a DTB municipal e as sete planilhas de TDI para uma pasta de trabalho separada. O atualizador gera os projetos sintéticos com as mesmas taxas carregadas na base de consulta.
 
 ## Execução
 
@@ -129,23 +135,36 @@ O atualizador cria uma pasta por execução, prepara os dados, roda os testes db
 
 Abra [http://127.0.0.1:8000](http://127.0.0.1:8000). Para voltar ao terminal e rodar as validações, encerre o servidor com `Ctrl+C`. Para consultar outra versão, defina `ALPARGATAS_DUCKDB` com o caminho do banco e mantenha o manifesto correspondente na mesma pasta. A API confere o hash antes de abrir a base.
 
+### Executar a demonstração real local
+
+Coloque a planilha em `data/raw/projetos-IA_2020-2025.xlsx`. A geração reaproveita os Parquets oficiais de DTB e TDI, atualiza `data/processed/projetos_reais.parquet` e grava o DuckDB em `data/work/`. Se os Parquets oficiais precisarem ser atualizados, execute a geração do acervo descrita abaixo.
+
+O Git ignora explicitamente os dois arquivos institucionais e a pasta `data/work/`. Nos pull requests, o CI confere a lista de dados autorizados e rejeita os nomes conhecidos da planilha e do extrato real.
+
+```bash
+"$python" -B dbt_transformations/scripts/atualizar_base_consulta.py --raiz data --ambiente privado &&
+  env -u ALPARGATAS_DUCKDB ALPARGATAS_MODO=real "$python" -m uvicorn app:app --app-dir aplicacao --host 127.0.0.1 --port 8001 --no-proxy-headers
+```
+
+Abra [http://127.0.0.1:8001](http://127.0.0.1:8001). O modo real usa a versão indicada em `data/work/demo-real-atual.json` e restringe o acesso ao computador local. O empacotador da demonstração pública aceita somente a base sintética.
+
 ### Gerar os Parquets públicos
 
 ```bash
-"$python" -B dbt_transformations/scripts/gerar_parquets_publicos.py
+"$python" -B src/gerar_parquets_publicos.py
 ```
 
-O script lê as planilhas oficiais em `data/raw/` e recria os Parquets da DTB municipal, do IDEB, do PIB e da TDI em `data/processed/`. As sete planilhas anuais de TDI são consolidadas em um Parquet.
+O script lê as planilhas oficiais em `data/raw/` e recria os Parquets da DTB municipal, do IDEB, do PIB, da TDI e dos projetos sintéticos em `data/processed/`. As sete planilhas anuais de TDI são consolidadas em um Parquet.
 
 ## Validação e operação
 
-Com o ambiente Python preparado, rode a fixture sintética para conferir chaves, relações, cobertura e casos de TDI e presença. Para verificar a API, use uma base pública aprovada em `ALPARGATAS_DUCKDB` e rode a suíte HTTP em uma cópia de trabalho se quiser preservar o relatório de referência.
+Com o ambiente Python preparado, rode a fixture sintética para conferir a regra de seleção de cenários, as chaves do modelo e os contratos de consulta de TDI e projetos. Para verificar a API, use a base gerada em `ALPARGATAS_DUCKDB`. A suíte HTTP grava a evidência em `data/work/`.
 
 ```bash
 "$python" -B dbt_transformations/tests/fixtures/validar.py
 "$python" -B aplicacao/validar.py
 ```
 
-A base pública de referência tem **77.982 linhas de TDI e 13 presenças**. A [validação de PR](.github/workflows/validar-pr.yml) confere os arquivos versionados e roda a fixture. Na API, confira as duas visões, as URLs do extrato e os estados de zero, ausência e indisponibilidade.
+A base sintética gerada tem **77.982 linhas de TDI oficial** e **482 registros fictícios** distribuídos de 2019 a 2025. A [validação de PR](.github/workflows/validar-pr.yml) confere os arquivos versionados e roda a fixture. A suíte HTTP verifica as duas visões, os estados dos cenários e a distinção entre TDI igual a zero e TDI indisponível.
 
-O pacote de publicação contém `consulta.duckdb` e `manifesto.json`. Use o empacotador com a versão aprovada e a execução que a gerou para conferir conteúdo, origem e hashes. Se a aplicação falhar, confirme o caminho, o manifesto e a permissão de leitura do DuckDB. Para voltar a uma versão anterior, use o banco e o manifesto da mesma pasta versionada ou restaure o deployment validado na Vercel. [Empacotador e validador do pacote](aplicacao/pacote_publico.py).
+O pacote de publicação contém `consulta.duckdb` e `manifesto.json`. Use o empacotador com a versão aprovada e a execução que a gerou para conferir conteúdo, origem e hashes. Se a aplicação falhar, confirme o caminho, o manifesto e a permissão de leitura do DuckDB. Para voltar a uma versão anterior, use o banco e o manifesto da mesma pasta versionada ou selecione um deployment com o mesmo contrato de dados sintéticos. [Empacotador e validador do pacote](aplicacao/pacote_publico.py).

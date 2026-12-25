@@ -20,13 +20,6 @@
         "TDI_MUNICIPIOS_2024.xlsx": "01cdc1bd86fd57dfba69048cd9c36b041a42e65c5996dec6030a11db50db2847",
         "TDI_MUNICIPIOS_2025.xlsx": "1319341325e02c99fac03250644203bb804161c3a3329b8e4646c83e4374c5af"
       }
-    },
-    {
-      "origem": "Presença do Instituto Alpargatas documentada em fontes abertas",
-      "acesso": "aplicacao/web/fontes-presenca.csv",
-      "sha256": {
-        "fontes-presenca.csv": "409a680141c2808031033a57e4446348fc11804afb2d1fbd7be4f955c457ef62"
-      }
     }
   ],
   "fontes_complementares": [
@@ -49,6 +42,7 @@
     "dtb_municipios.parquet": "5005f12de5fa01e43ad27dafdc59e2a6bb3701cbc62cdad27039b086d794d00b",
     "ideb_municipios.parquet": "bb5b2b07ad58e8ce391df2c5fc6527eedd226d1b602a0c9f0fd5f7ddc452305e",
     "pib_municipios.parquet": "d89ef4e911705170cdc9053a8875d868a9994285352eb5a1b892769c673a8dc8",
+    "projetos_sinteticos.parquet": "c9bffd5c51a4ee67ceec74f5b3c3af1fcc28c1033864f3c6bd3b514168f56053",
     "taxa_distorcao.parquet": "2261846004a4c63352d155bddfbaebd23691a8d10caa11941fcfa542999e1809"
   }
 }

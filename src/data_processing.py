@@ -17,14 +17,14 @@ EXCECOES_TEXTO = {
 # NORMALIZAÇÃO DE TEXTO
 # :.:.:.:.:.:.:.:.:.:.:.:.:.:.:.:.:.:.:.:.:.:.:.:.:.:.:.:.:.:.:.:.:.:.
 
+
 def remover_acentos(serie: pd.Series) -> pd.Series:
     """
     Remove acentos e caracteres diacríticos.
     """
 
     return (
-        serie
-        .str.normalize("NFKD")
+        serie.str.normalize("NFKD")
         .str.encode(
             "ascii",
             errors="ignore",
@@ -74,8 +74,7 @@ def tratar_texto(
     serie = tratar_excecoes(serie)
 
     serie = (
-        serie
-        .str.replace(
+        serie.str.replace(
             r'[-.!?"`()*]',
             "",
             regex=True,
@@ -94,6 +93,7 @@ def tratar_texto(
 # :.:.:.:.:.:.:.:.:.:.:.:.:.:.:.:.:.:.:.:.:.:.:.:.:.:.:.:.:.:.:.:.:.:.
 # PADRONIZAÇÃO DE NOMES DE COLUNAS
 # :.:.:.:.:.:.:.:.:.:.:.:.:.:.:.:.:.:.:.:.:.:.:.:.:.:.:.:.:.:.:.:.:.:.
+
 
 def padronizar_nome_coluna(
     coluna: str,
@@ -115,14 +115,10 @@ def padronizar_nome_coluna(
         coluna,
     )
 
-    coluna = (
-        coluna
-        .encode(
-            "ascii",
-            errors="ignore",
-        )
-        .decode("utf-8")
-    )
+    coluna = coluna.encode(
+        "ascii",
+        errors="ignore",
+    ).decode("utf-8")
 
     coluna = re.sub(
         r'[-.!?"`()*]',
@@ -148,10 +144,7 @@ def tratar_colunas(
 
     df = df.copy()
 
-    df.columns = [
-        padronizar_nome_coluna(coluna)
-        for coluna in df.columns
-    ]
+    df.columns = [padronizar_nome_coluna(coluna) for coluna in df.columns]
 
     return df
 
@@ -159,6 +152,7 @@ def tratar_colunas(
 # :.:.:.:.:.:.:.:.:.:.:.:.:.:.:.:.:.:.:.:.:.:.:.:.:.:.:.:.:.:.:.:.:.:.
 # LIMPEZA DE COLUNAS TEXTUAIS
 # :.:.:.:.:.:.:.:.:.:.:.:.:.:.:.:.:.:.:.:.:.:.:.:.:.:.:.:.:.:.:.:.:.:.
+
 
 def limpar_colunas_texto_alvo(
     df: pd.DataFrame,
@@ -174,15 +168,12 @@ def limpar_colunas_texto_alvo(
     df = tratar_colunas(df)
 
     for coluna in colunas_alvo:
-
         if coluna not in df.columns:
             raise KeyError(
                 f"Coluna alvo '{coluna}' não encontrada "
                 f"após a padronização dos cabeçalhos."
             )
 
-        df[coluna] = tratar_texto(
-            df[coluna]
-        )
+        df[coluna] = tratar_texto(df[coluna])
 
     return df

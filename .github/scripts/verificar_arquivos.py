@@ -6,7 +6,6 @@ from pathlib import PurePosixPath
 from subprocess import check_output
 
 
-EXTRATO_PUBLICO = "aplicacao/web/fontes-presenca.csv"
 PASTAS_LOCAIS = {
     ".venv",
     "venv",
@@ -51,6 +50,12 @@ def regra(caminho: str, modo: str, arquivos_publicos: dict[str, str]) -> str | N
     if modo not in {"100644", "100755"}:
         return "Somente arquivos regulares podem ser versionados."
     arquivo = PurePosixPath(caminho.casefold())
+    if arquivo.name in {
+        "projetos-ia_2020-2025.xlsx",
+        "projetos_ia_2020-2025.xlsx",
+        "projetos_reais.parquet",
+    }:
+        return "Fonte institucional ou extrato real de uso local."
     if arquivo.parts[0] == "data":
         if caminho in arquivos_publicos:
             return None
@@ -63,6 +68,8 @@ def regra(caminho: str, modo: str, arquivos_publicos: dict[str, str]) -> str | N
     ):
         return "Artefato local ou de publicação."
     nome = arquivo.name
+    if nome in {"fontes-presenca.csv", "projetos_ia_presenca.csv"}:
+        return "Extrato de presença real removido da demonstração."
     if nome in {"profiles.yml", ".git-credentials", ".netrc", ".pypirc"} or (
         caminho != ".env.example"
         and (nome == ".env" or nome.endswith(".env") or nome.startswith(".env."))
@@ -83,18 +90,13 @@ def main() -> int:
         return 1
 
     manifesto = loads(check_output(["git", "show", ":aplicacao/fontes_publicas.json"]))
-    nome_extrato = PurePosixPath(EXTRATO_PUBLICO).name
     arquivos_publicos = {
-        EXTRATO_PUBLICO if nome == nome_extrato else f"data/raw/{nome}": hash_esperado
+        f"data/raw/{nome}": hash_esperado
         for grupo in ("fontes", "fontes_complementares")
         for fonte in manifesto[grupo]
         for nome, hash_esperado in fonte["sha256"].items()
-        if PurePosixPath(nome).name == nome
-        and (nome == nome_extrato or nome.endswith((".xls", ".xlsx")))
+        if PurePosixPath(nome).name == nome and nome.endswith((".xls", ".xlsx"))
     }
-    if EXTRATO_PUBLICO not in arquivos_publicos:
-        print("O extrato de presença pública deve constar no manifesto.")
-        return 1
     arquivos_publicos.update(
         {
             f"data/processed/{nome}": hash_esperado

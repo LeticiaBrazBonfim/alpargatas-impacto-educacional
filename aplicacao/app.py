@@ -2,6 +2,7 @@
 
 from functools import cache
 from hashlib import file_digest
+from ipaddress import ip_address
 from json import loads
 from os import environ
 from pathlib import Path
@@ -9,29 +10,85 @@ from time import perf_counter
 from typing import Annotated, Literal
 
 import duckdb
-from fastapi import FastAPI, HTTPException, Query, Response
-from fastapi.responses import FileResponse
+from fastapi import FastAPI, HTTPException, Query, Request, Response
+from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
+from starlette.middleware.trustedhost import TrustedHostMiddleware
 
 RAIZ = Path(__file__).resolve().parent
-BANCO_PADRAO = (
-    RAIZ / "pacote/consulta.duckdb"
-    if environ.get("VERCEL") == "1"
-    else RAIZ.parent / "data/work/consulta-site-20261219-v1/consulta.duckdb"
-)
-BANCO = Path(environ.get("ALPARGATAS_DUCKDB", str(BANCO_PADRAO))).resolve()
+WORK = (RAIZ.parent / "data/work").resolve()
+MODO = environ.get("ALPARGATAS_MODO", "sintetica")
+
+
+def selecionar_banco() -> Path:
+    if MODO not in {"sintetica", "real"}:
+        raise RuntimeError("Modo inválido. Use sintetica ou real.")
+    if MODO == "real" and environ.get("VERCEL"):
+        raise RuntimeError("A demonstração real é exclusiva da execução local.")
+    configurado = environ.get("ALPARGATAS_DUCKDB")
+    if configurado:
+        banco = Path(configurado).resolve()
+    elif MODO == "real":
+        controle = loads((WORK / "demo-real-atual.json").read_text(encoding="utf-8"))
+        banco = (WORK / controle["banco"]).resolve()
+    else:
+        banco = (RAIZ / "pacote/consulta.duckdb").resolve()
+    real_local = banco.parent.parent == WORK and banco.parent.name.startswith(
+        "consulta-real-"
+    )
+    if MODO == "real" and (not real_local or banco.name != "consulta.duckdb"):
+        raise RuntimeError(
+            "A demonstração real exige a base de consulta local em data/work."
+        )
+    if MODO == "sintetica" and real_local:
+        raise RuntimeError("A demonstração pública exige a base sintética.")
+    return banco
+
+
+BANCO = selecionar_banco()
 ETAPA = Literal["ANOS_INICIAIS", "ANOS_FINAIS"]
 app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
+if MODO == "real":
+    app.add_middleware(TrustedHostMiddleware, allowed_hosts=["127.0.0.1", "localhost"])
+
+
+@app.middleware("http")
+async def restringir_demo_real(request: Request, call_next):
+    if MODO == "real":
+        try:
+            local = (
+                request.client is not None
+                and ip_address(request.client.host).is_loopback
+            )
+        except ValueError:
+            local = False
+        if not local:
+            return JSONResponse(
+                {"detail": "A base real só está disponível localmente."},
+                status_code=403,
+            )
+    return await call_next(request)
 
 
 @cache
-def versao_base() -> str:
+def metadados_base() -> dict:
     """Confere a integridade do pacote antes da primeira consulta."""
     manifesto = loads(BANCO.with_name("manifesto.json").read_text(encoding="utf-8"))
     with BANCO.open("rb") as entrada:
         if file_digest(entrada, "sha256").hexdigest() != manifesto["sha256"]:
             raise RuntimeError("A base de consulta diverge do manifesto.")
-    return manifesto["versao"]
+    cenario = manifesto.get("fontes", {}).get("Projetos municipais", {})
+    if cenario.get("natureza") != MODO or not cenario.get("edicoes"):
+        raise RuntimeError(
+            "Gere uma base de consulta que corresponda ao modo selecionado."
+        )
+    return {
+        "versao": manifesto["versao"],
+        "cenario_projetos": {
+            "natureza": MODO,
+            "anos": cenario["edicoes"],
+        },
+    }
 
 
 @cache
@@ -40,7 +97,7 @@ def consulta(nome: str) -> str:
 
 
 def executar(nome: str, parametros: list) -> list[dict]:
-    versao_base()
+    metadados_base()
     with duckdb.connect(str(BANCO), read_only=True, config={"threads": 1}) as banco:
         resultado = banco.execute(consulta(nome), parametros)
         campos = [campo[0] for campo in resultado.description]
@@ -81,13 +138,16 @@ def analisar(
 ):
     inicio = perf_counter()
     validar_territorio(uf, municipio)
+    metadados = metadados_base()
+    anos_cobertos = metadados["cenario_projetos"]["anos"]
     presenca = executar("presenca.sql", [uf, ano, etapa, municipio])
+    registro = "simulada" if MODO == "sintetica" else "registrada"
     for linha in presenca:
         linha["estado_presenca"] = (
             "fora_periodo"
-            if ano < 2020
-            else "documentada"
-            if linha["fonte_url"]
+            if ano not in anos_cobertos
+            else registro
+            if linha["tem_registro_projetos"]
             else "sem_registro"
         )
         linha["estado_tdi"] = estado_tdi(linha)
@@ -100,7 +160,7 @@ def analisar(
     response.headers["Cache-Control"] = "no-store"
     response.headers["Server-Timing"] = f"consulta;dur={tempo:.2f}"
     return {
-        "versao": versao_base(),
+        **metadados,
         "presenca": presenca,
         "trajetoria": trajetoria,
     }

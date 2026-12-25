@@ -1,3 +1,4 @@
+import sys
 from argparse import ArgumentParser
 from codecs import BOM_UTF16_BE, BOM_UTF16_LE
 from hashlib import file_digest
@@ -7,20 +8,24 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 
 import duckdb
-from pandas import MultiIndex
+from pandas import MultiIndex, read_parquet
 from pandas.testing import assert_frame_equal
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "src"))
 
 from config.ambientes import conferir_caminho, pertence_ao_ambiente
 from config.paths import (
-    ANOS_EXTRATO_PUBLICO,
+    ANOS_PROJETOS_SINTETICOS,
     ANOS_TDI,
     ARQUIVOS_TDI,
     EDICAO_DTB,
     FILE_DTB,
-    FILE_PROJETOS_PUBLICOS,
+    FILE_PROJETOS_REAIS,
+    FILE_PROJETOS_SINTETICOS,
     PROJECT_ROOT,
 )
-from projetos_ia import ler_presenca_publica
+from gerar_projetos_sinteticos import VERSAO_CENARIO
+from projetos_municipais import ANOS_PROJETOS_REAIS, CAMPOS as CAMPOS_PROJETOS, METRICAS
 
 
 CHAVE_FATOS = ["sk_localidade", "sk_calendario"]
@@ -34,13 +39,13 @@ CAMPOS = {
     ],
     "dim_calendario": ["sk_calendario", "ano_referencia"],
     "fato_taxa_distorcao_municipio": [*CHAVE_FATOS, "etapa_ensino", "taxa_distorcao"],
-    "fato_projetos_ia": [*CHAVE_FATOS, "ano", "fonte_url"],
+    "fato_projetos": [*CHAVE_FATOS, "ano", *METRICAS],
 }
 CHAVES = {
     "dim_localidade": ["sk_localidade"],
     "dim_calendario": ["sk_calendario"],
     "fato_taxa_distorcao_municipio": [*CHAVE_FATOS, "etapa_ensino"],
-    "fato_projetos_ia": CHAVE_FATOS,
+    "fato_projetos": CHAVE_FATOS,
 }
 
 
@@ -56,10 +61,14 @@ def hashes_do_codigo() -> dict[str, str]:
         dbt / "dbt_project.yml",
         dbt / "profiles.yml.example",
     ]
-    for pasta in ("scripts", "models", "macros", "tests", "analyses"):
+    pastas = [
+        PROJECT_ROOT / "src",
+        *(dbt / nome for nome in ("scripts", "models", "macros", "tests", "analyses")),
+    ]
+    for pasta in pastas:
         arquivos.extend(
             arquivo
-            for arquivo in (dbt / pasta).rglob("*")
+            for arquivo in pasta.rglob("*")
             if arquivo.is_file() and arquivo.suffix in {".py", ".sql", ".yml"}
         )
     hashes = {}
@@ -88,7 +97,7 @@ def ler_core(arquivo: Path):
     return tabelas, tipos
 
 
-def validar_recorte(tabelas):
+def validar_recorte(tabelas, cenarios, *, privado: bool = False):
     for nome, chave in CHAVES.items():
         dados = tabelas[nome]
         if (
@@ -108,7 +117,7 @@ def validar_recorte(tabelas):
         raise ValueError("O calendário deve conter uma linha por edição de TDI.")
 
     tdi = tabelas["fato_taxa_distorcao_municipio"]
-    projetos = tabelas["fato_projetos_ia"]
+    projetos = tabelas["fato_projetos"]
     for fato, nome in [(tdi, "TDI"), (projetos, "projetos")]:
         if not (
             fato.sk_localidade.isin(localidade.sk_localidade).all()
@@ -130,38 +139,30 @@ def validar_recorte(tabelas):
     anos = calendario.set_index("sk_calendario").ano_referencia
     tdi_com_ano = tdi.assign(ano=tdi.sk_calendario.map(anos))
     universo = MultiIndex.from_frame(tdi[CHAVE_FATOS].drop_duplicates())
+    edicoes_projetos = ANOS_PROJETOS_REAIS if privado else ANOS_PROJETOS_SINTETICOS
     if (
         tuple(sorted(tdi_com_ano.ano.unique())) != ANOS_TDI
         or not projetos.sk_calendario.map(anos).eq(projetos.ano).all()
+        or set(projetos.ano) != set(edicoes_projetos)
+        or not projetos[METRICAS].ge(0).fillna(False).all().all()
         or not MultiIndex.from_frame(projetos[CHAVE_FATOS]).isin(universo).all()
     ):
         raise ValueError(
             "As edições de TDI ou os anos de presença divergem do universo municipal."
         )
 
-    # O core público tem a correspondência DTB já reconciliada no build.
-    dtb = localidade.rename(
-        columns={
-            "nome_municipio": "Nome_Município",
-            "id_municipio": "Código Município Completo",
-        }
-    )
-    autorizados = ler_presenca_publica(FILE_PROJETOS_PUBLICOS, dtb)
     projetos_com_id = projetos.assign(
         id_municipio=projetos.sk_localidade.map(
             localidade.set_index("sk_localidade").id_municipio
         )
     )
-    observados = projetos_com_id[autorizados.columns].sort_values(
-        ["id_municipio", "ano"], ignore_index=True
+    chave = ["id_municipio", "ano"]
+    assert_frame_equal(
+        projetos_com_id[CAMPOS_PROJETOS].sort_values(chave, ignore_index=True),
+        cenarios.sort_values(chave, ignore_index=True),
+        check_dtype=False,
+        check_exact=True,
     )
-    if (
-        observados.to_records(index=False).tolist()
-        != autorizados.to_records(index=False).tolist()
-    ):
-        raise ValueError(
-            "As chaves e URLs de atuação do core divergem do extrato público."
-        )
 
     cobertura_tdi = (
         tdi_com_ano.groupby(["ano", "etapa_ensino"])["taxa_distorcao"]
@@ -172,12 +173,12 @@ def validar_recorte(tabelas):
         tdi_com_ano.drop_duplicates(CHAVE_FATOS)
         .groupby("ano")
         .size()
-        .reindex(ANOS_EXTRATO_PUBLICO)
+        .reindex(edicoes_projetos)
         .rename("municipios_edicao")
         .to_frame()
     )
-    cobertura_projetos["presencas_documentadas"] = (
-        projetos.groupby("ano").size().reindex(ANOS_EXTRATO_PUBLICO, fill_value=0)
+    cobertura_projetos["registros_municipais"] = (
+        projetos.groupby("ano").size().reindex(edicoes_projetos, fill_value=0)
     )
     return {
         "IBGE/DTB": {
@@ -194,11 +195,15 @@ def validar_recorte(tabelas):
             "dependencia_administrativa": "TOTAL",
             "cobertura": cobertura_tdi.to_dict(orient="records"),
         },
-        "Fontes abertas/Instituto Alpargatas": {
-            "extrato": FILE_PROJETOS_PUBLICOS.name,
-            "edicoes": ANOS_EXTRATO_PUBLICO,
-            "unidade": "presença documentada por município e ano",
-            "municipios_com_presenca": projetos_com_id.id_municipio.nunique(),
+        "Projetos municipais": {
+            "arquivo": (
+                FILE_PROJETOS_REAIS if privado else FILE_PROJETOS_SINTETICOS
+            ).name,
+            "metodo": "totais-municipais-informados" if privado else VERSAO_CENARIO,
+            "natureza": "real" if privado else "sintetica",
+            "edicoes": edicoes_projetos,
+            "unidade": "projetos e alcance por município e ano",
+            "municipios_com_registro": projetos_com_id.id_municipio.nunique(),
             "cobertura": cobertura_projetos.reset_index().to_dict(orient="records"),
         },
     }
@@ -236,27 +241,24 @@ def conferir_base(arquivo, tabelas, tipos):
             )
 
 
-def preparar_base(execucao: Path, saida: Path) -> None:
-    for caminho in (execucao, saida):
-        conferir_caminho(caminho)
-        if pertence_ao_ambiente(caminho, "privado"):
-            raise ValueError(
-                "O pacote público exige origem e destino fora do ambiente privado."
-            )
+def gravar_base(
+    core: Path,
+    saida: Path,
+    projetos: Path,
+    entradas: list[Path],
+    *,
+    privado: bool = False,
+) -> None:
+    conferir_caminho(saida)
     if saida.exists():
         raise FileExistsError(f"Use uma pasta de destino nova: {saida}.")
-    core = execucao / "core.duckdb"
-    entradas = [
-        core,
-        FILE_PROJETOS_PUBLICOS,
-        *(execucao / "raw" / arquivo.name for arquivo in (FILE_DTB, *ARQUIVOS_TDI)),
-    ]
+    entradas = [core, projetos, *entradas]
     for arquivo in entradas:
         conferir_caminho(arquivo)
     hashes = {arquivo.name: sha256(arquivo) for arquivo in entradas}
     codigo = hashes_do_codigo()
     tabelas, tipos = ler_core(core)
-    fontes = validar_recorte(tabelas)
+    fontes = validar_recorte(tabelas, read_parquet(projetos), privado=privado)
 
     with TemporaryDirectory(prefix=f".{saida.name}-", dir=saida.parent) as pasta:
         provisoria = Path(pasta)
@@ -296,6 +298,19 @@ def preparar_base(execucao: Path, saida: Path) -> None:
             dumps(manifesto, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
         )
         provisoria.rename(saida)
+
+
+def preparar_base(execucao: Path, saida: Path) -> None:
+    for caminho in (execucao, saida):
+        conferir_caminho(caminho)
+        if pertence_ao_ambiente(caminho, "privado"):
+            raise ValueError("O pacote público exige entradas e saídas públicas.")
+    gravar_base(
+        execucao / "core.duckdb",
+        saida,
+        execucao / "processed" / FILE_PROJETOS_SINTETICOS.name,
+        [execucao / "raw" / arquivo.name for arquivo in (FILE_DTB, *ARQUIVOS_TDI)],
+    )
 
 
 if __name__ == "__main__":

@@ -76,11 +76,11 @@ models:
       - name: taxa_distorcao
         description: "Percentual de 0 a 100 na escala da planilha do INEP. Zero é observado. Nulo indica taxa indisponível."
 
-  - name: projetos_ia
-    description: "Presença documentada do Instituto Alpargatas em fonte pública, no grão município e ano."
+  - name: projetos_municipais
+    description: "Projetos e alcance no grão município e ano."
     columns:
       - name: id_municipio
-        description: "Código municipal de sete dígitos, identificado pelo nome e pela UF na DTB 2024."
+        description: "Código IBGE da série municipal oficial de TDI."
         tests:
           - not_null
           - relationships:
@@ -88,50 +88,18 @@ models:
                 to: ref('dtb_municipios')
                 field: id_municipio
       - name: ano_competencia
-        description: "Ano da atividade identificada na fonte pública."
+        description: "Ano de referência das contagens."
         tests:
           - not_null
-      - name: fonte_url
-        description: "Endereço da evidência pública associada ao município e ano."
+      - name: nr_projetos
+        description: "Contagem de projetos informada pela fonte ou gerada na simulação."
         tests:
           - not_null
-
-  - name: projetos_ia_academico
-    description: "Reconciliação restrita de registros acadêmicos no grão município e ano."
-    columns:
-      - name: id_municipio
-        description: "Código do município identificado por nome e UF na DTB."
+      - name: nr_instituicoes
+        description: "Contagem de instituições informada ou simulada."
         tests:
           - not_null
-          - relationships:
-              arguments:
-                to: ref('dtb_municipios')
-                field: id_municipio
-      - name: ano_competencia
-        description: "Ano da aba de origem da planilha acadêmica."
+      - name: nr_beneficiados
+        description: "Contagem de beneficiados informada ou simulada."
         tests:
           - not_null
-          - relationships:
-              arguments:
-                to: ref('dim_calendario')
-                field: ano_referencia
-      - name: projeto_registrado
-        description: "Booleano da reconciliação. Verdadeiro indica presença, falso indica zero confirmado e nulo indica informação indeterminada."
-
-  - name: ideb_municipios
-    description: "IDEB do INEP dos anos iniciais, organizado no staging com colunas por edição. O fato reorganiza as edições em linhas. O leitor local ainda precisa ser conciliado com os componentes esperados por este modelo."
-    columns:
-      - name: id_municipio
-        description: "Código numérico oficial do município."
-        tests:
-          - not_null
-          - relationships:
-              arguments:
-                to: ref('dtb_municipios')
-                field: id_municipio
-      - name: nome_municipio
-        description: "Nome do município em maiúsculas."
-      - name: sigla_uf
-        description: "Sigla da Unidade Federativa."
-      - name: nome_rede
-        description: "Rede de ensino registrada na fonte. Inclui as categorias Estadual, Municipal, Pública e Federal na edição analisada."

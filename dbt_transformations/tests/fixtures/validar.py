@@ -19,7 +19,7 @@ FIXTURES = Path(__file__).resolve().parent
 DBT = FIXTURES.parents[1]
 PROJETO = DBT.parent
 MODELOS = (
-    "+fato_projetos_ia",
+    "+fato_projetos",
     "+fato_taxa_distorcao_municipio",
     "+fato_taxa_distorcao_rede_categoria",
 )
@@ -28,7 +28,7 @@ MODELOS = (
 def build(execucao: Path) -> int:
     processed = execucao / "processed"
     processed.mkdir()
-    for fonte in ("dtb_municipios", "taxa_distorcao", "projetos_ia_publicos"):
+    for fonte in ("dtb_municipios", "taxa_distorcao", "projetos_sinteticos"):
         dados = pd.read_csv(FIXTURES / f"{fonte}.csv")
         dados.to_parquet(processed / f"{fonte}.parquet", index=False)
 
@@ -82,7 +82,14 @@ def validar_core(execucao: Path) -> dict:
         "dim_localidade": ["VARCHAR", "INTEGER", "VARCHAR", "VARCHAR", "VARCHAR"],
         "dim_calendario": ["VARCHAR", "INTEGER"],
         "fato_taxa_distorcao_municipio": ["VARCHAR", "VARCHAR", "VARCHAR", "DOUBLE"],
-        "fato_projetos_ia": ["VARCHAR", "VARCHAR", "INTEGER", "VARCHAR"],
+        "fato_projetos": [
+            "VARCHAR",
+            "VARCHAR",
+            "INTEGER",
+            "INTEGER",
+            "INTEGER",
+            "INTEGER",
+        ],
     }, tipos
     for nome, chaves in CHAVES.items():
         assert not tabelas[nome][chaves].isna().any().any(), nome
@@ -128,7 +135,7 @@ def validar_core(execucao: Path) -> dict:
         (3199001, 2020): (95.0, 99.0),
     }, pares
     projetos = (
-        tabelas["fato_projetos_ia"]
+        tabelas["fato_projetos"]
         .merge(
             local[["sk_localidade", "id_municipio"]],
             on="sk_localidade",
@@ -136,13 +143,18 @@ def validar_core(execucao: Path) -> dict:
         )
         .merge(calendario, on="sk_calendario", validate="many_to_one")
     )
-    assert len(projetos) == len(tabelas["fato_projetos_ia"]) == 2
+    assert len(projetos) == len(tabelas["fato_projetos"]) == 2
     assert projetos.ano.eq(projetos.ano_referencia).all()
-    assert set(
-        zip(projetos.id_municipio, projetos.ano, projetos.fonte_url, strict=True)
-    ) == {
-        (2599001, 2020, "https://example.invalid/fixture/vila-alfa"),
-        (3199001, 2020, "https://example.invalid/fixture/vila-epsilon"),
+    medidas = [
+        "id_municipio",
+        "ano",
+        "nr_projetos",
+        "nr_instituicoes",
+        "nr_beneficiados",
+    ]
+    assert set(projetos[medidas].itertuples(index=False, name=None)) == {
+        (2599001, 2020, 3, 7, 210),
+        (3199001, 2020, 2, 4, 180),
     }
     with duckdb.connect(str(execucao / "core.duckdb"), read_only=True) as banco:
         banco.execute("SET schema = 'core'")
@@ -165,7 +177,16 @@ def validar_core(execucao: Path) -> dict:
             banco.from_df(dados).create(nome)
     conferir_base(consulta, tabelas, tipos)
     (execucao / "manifesto.json").write_text(
-        dumps({"versao": "fixture-s07-t02", "sha256": sha256(consulta)}) + "\n",
+        dumps(
+            {
+                "versao": "fixture-s07-t02",
+                "sha256": sha256(consulta),
+                "fontes": {
+                    "Projetos municipais": {"natureza": "sintetica", "edicoes": [2020]}
+                },
+            }
+        )
+        + "\n",
         encoding="utf-8",
     )
     return {nome: len(dados) for nome, dados in tabelas.items()}
@@ -173,7 +194,9 @@ def validar_core(execucao: Path) -> dict:
 
 def validar_consultas(execucao: Path) -> dict:
     with patch.dict(
-        environ, ALPARGATAS_DUCKDB=str(execucao / "consulta-sintetica.duckdb")
+        environ,
+        ALPARGATAS_DUCKDB=str(execucao / "consulta-sintetica.duckdb"),
+        ALPARGATAS_MODO="sintetica",
     ):
         api = import_module("aplicacao.app")
 
@@ -185,6 +208,11 @@ def validar_consultas(execucao: Path) -> dict:
         municipio = api.analisar(Response(), "PB", 2020, etapa, 2599001)
         serie = municipio["trajetoria"]
         assert [r["ano"] for r in serie] == [2019, 2020]
+        assert [r["tem_projeto"] for r in serie] == [False, True]
+        assert municipio["cenario_projetos"] == {
+            "natureza": "sintetica",
+            "anos": [2020],
+        }
         assert [
             (
                 r["taxa_distorcao"],
@@ -199,12 +227,16 @@ def validar_consultas(execucao: Path) -> dict:
         ]
         presenca = api.analisar(Response(), "PB", 2020, etapa)["presenca"]
         assert len(presenca) == 4
+        caso = next(linha for linha in presenca if linha["id_municipio"] == 2599001)
+        assert [
+            caso[c] for c in ("nr_projetos", "nr_instituicoes", "nr_beneficiados")
+        ] == [3, 7, 210]
         assert {
             linha["id_municipio"]: (linha["estado_presenca"], linha["estado_tdi"])
             for linha in presenca
         } == {
             2599001: (
-                "documentada",
+                "simulada",
                 "zero_observado" if etapa == "ANOS_INICIAIS" else "observada",
             ),
             2599002: ("sem_registro", "observada"),
@@ -227,15 +259,52 @@ def validar_consultas(execucao: Path) -> dict:
     return resultados
 
 
+def validar_selecao() -> None:
+    from gerar_projetos_sinteticos import gerar_projetos_sinteticos
+
+    series = {
+        2599001: [32, 31, 20, 20.5],
+        2599002: [32, 31, 20, 30],
+        2599003: [32, 31, 20, None],
+        2599004: [32, 31, 28, 27],
+        2599005: [32, 31, 28, 27],
+        2599006: [32, 31, 28, 27],
+        2599007: [32, 31, 28, 27],
+    }
+    tdi = pd.DataFrame(
+        {
+            "CO_MUNICIPIO": codigo,
+            "SG_UF": "PB",
+            "NU_ANO_CENSO": ano,
+            "NO_CATEGORIA": "Total",
+            "NO_DEPENDENCIA": "TOTAL",
+            "FUN_AI_CAT_0": taxa,
+            "FUN_AF_CAT_0": taxa,
+        }
+        for codigo, taxas in series.items()
+        for ano, taxa in enumerate(taxas, 2019)
+    )
+    gerados = gerar_projetos_sinteticos(tdi)
+    assert list(
+        gerados[["id_municipio", "ano"]].itertuples(index=False, name=None)
+    ) == [(2599001, 2020)]
+    assert (gerados["nr_beneficiados"] >= gerados["nr_instituicoes"]).all()
+    assert (gerados["nr_instituicoes"] >= gerados["nr_projetos"]).all()
+    embaralhado = tdi.sample(frac=1, random_state=42)
+    assert gerar_projetos_sinteticos(tdi).equals(gerar_projetos_sinteticos(embaralhado))
+
+
 if __name__ == "__main__":
     if not __debug__:
         raise RuntimeError("Execute a validação com as asserções habilitadas.")
-    path[:0] = [str(PROJETO), str(DBT / "scripts")]
+    path[:0] = [str(PROJETO), str(PROJETO / "src"), str(DBT / "scripts")]
     pasta = PROJETO / "data" / "work"
     pasta.mkdir(parents=True, exist_ok=True)
     execucao = Path(mkdtemp(prefix="s07-t02-", dir=pasta))
     print(f"Execução sintética em {execucao}", flush=True)
+    validar_selecao()
     evidencia = {
+        "selecao_sintetica_verificada": True,
         "testes_dbt_aprovados": build(execucao),
         "linhas_por_tabela": validar_core(execucao),
         "trajetoria_vila_alfa": validar_consultas(execucao),

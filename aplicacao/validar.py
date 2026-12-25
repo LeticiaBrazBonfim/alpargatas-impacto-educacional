@@ -1,6 +1,5 @@
-"""Valida a API local com a base de consulta e registra a evidência da S05-T01."""
+"""Valida a API local com a base de consulta e registra a evidência da demonstração."""
 
-import csv
 import json
 import subprocess
 import sys
@@ -8,6 +7,7 @@ import time
 import unicodedata
 import urllib.error
 import urllib.request
+from os import environ
 from pathlib import Path
 
 RAIZ = Path(__file__).resolve().parent.parent
@@ -56,8 +56,9 @@ def validar():
     assert abs(linha["mediana_uf"] - 20.6) < 1e-8
     assert abs(linha["diferenca_pp"] - 4.1) < 1e-8
     assert linha["municipios_com_tdi"] == 223
-    assert caso["presenca"][0]["estado_presenca"] == "documentada"
-    assert caso["presenca"][0]["fonte_url"].startswith("https://")
+    modo = environ.get("ALPARGATAS_MODO", "sintetica")
+    anos = list(range(2019 if modo == "sintetica" else 2020, 2026))
+    assert caso["cenario_projetos"] == {"natureza": modo, "anos": anos}
     assert len(caso["trajetoria"]) == 7
 
     al, _ = consultar("/api/territorios?uf=AL")
@@ -74,22 +75,39 @@ def validar():
     fora, _ = consultar(
         "/api/analise?uf=PB&municipio=2504009&ano=2019&etapa=ANOS_FINAIS"
     )
-    assert fora["presenca"][0]["estado_presenca"] == "fora_periodo"
-    sem, _ = consultar(
-        "/api/analise?uf=PB&municipio=2500106&ano=2025&etapa=ANOS_FINAIS"
+    assert (fora["presenca"][0]["estado_presenca"] == "fora_periodo") == (
+        modo == "real"
     )
-    assert sem["presenca"][0]["estado_presenca"] == "sem_registro"
-    todos, _ = consultar("/api/analise?uf=PB&ano=2025&etapa=ANOS_INICIAIS")
-    with (RAIZ / "aplicacao/web/fontes-presenca.csv").open(
-        encoding="utf-8-sig", newline=""
-    ) as entrada:
-        fontes = list(csv.DictReader(entrada))
-    esperadas = [
-        item for item in fontes if item["sigla_uf"] == "PB" and item["ano"] == "2025"
-    ]
-    assert sum(
-        item["estado_presenca"] == "documentada" for item in todos["presenca"]
-    ) == len(esperadas)
+    campos = ("nr_projetos", "nr_instituicoes", "nr_beneficiados")
+    estado = "registrada" if modo == "real" else "simulada"
+    contagem = {}
+    for ano in anos:
+        iniciais, _ = consultar(f"/api/analise?uf=PB&ano={ano}&etapa=ANOS_INICIAIS")
+        finais, _ = consultar(f"/api/analise?uf=PB&ano={ano}&etapa=ANOS_FINAIS")
+        assert len(iniciais["presenca"]) == len(finais["presenca"]) == 223
+        linhas = 0
+        for primeiro, segundo in zip(
+            iniciais["presenca"], finais["presenca"], strict=True
+        ):
+            assert primeiro["id_municipio"] == segundo["id_municipio"]
+            numeros = [primeiro[c] for c in campos]
+            assert numeros == [segundo[c] for c in campos]
+            assert primeiro["estado_presenca"] == segundo["estado_presenca"]
+            if primeiro["estado_presenca"] == estado:
+                assert all(type(v) is int and v >= 0 for v in numeros)
+                linhas += 1
+            else:
+                assert numeros == [None, None, None]
+        assert linhas > 0
+        contagem[ano] = linhas
+
+    status, html, _ = obter("/")
+    assert status == 200
+    assert "Projetos".encode() in html
+    assert "Beneficiados".encode() in html
+    status, js, _ = obter("/assets/app.js")
+    assert status == 200 and "anomalias implantadas".encode() in js
+    assert "Demonstração real local".encode() in js
 
     verificacoes = {}
     for caminho, esperado in [
@@ -98,6 +116,7 @@ def validar():
         ("/api/analise?uf=PB&ano=2025&etapa=INVALIDA", 422),
         ("/assets/consulta.duckdb", 404),
         ("/assets/manifesto.json", 404),
+        ("/assets/fontes-presenca.csv", 404),
     ]:
         status, _, _ = obter(caminho)
         assert status == esperado, (caminho, status, esperado)
@@ -111,7 +130,8 @@ def validar():
         "serie_anos": len(caso["trajetoria"]),
         "consulta_http_ms": tempo,
         "zero_jacare_dos_homens": {"ano": 2025, "etapa": "ANOS_FINAIS", "taxa": 0},
-        "presenca_sem_registro_e_fora_periodo": "aprovado",
+        "modo": modo,
+        "edicoes_verificadas": list(contagem),
         "validacoes_http": verificacoes,
     }
 
@@ -146,7 +166,8 @@ def main():
         else:
             raise RuntimeError("Servidor não iniciou.")
         resultado = validar()
-        destino = RAIZ / "docs/evidencias/s05-t01-api.json"
+        pasta = RAIZ / "data/work"
+        destino = pasta / f"validacao-api-{resultado['modo']}.json"
         destino.parent.mkdir(parents=True, exist_ok=True)
         destino.write_text(
             json.dumps(resultado, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
