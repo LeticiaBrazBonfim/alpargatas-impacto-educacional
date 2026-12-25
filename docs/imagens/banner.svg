@@ -1,0 +1,93 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 220" width="1120" height="220" role="img" aria-label="Banner Impacto Educacional Instituto Alpargatas">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#f4f6fa"/>
+      <stop offset="65%" stop-color="#eef2fc"/>
+      <stop offset="100%" stop-color="#e7f4f3"/>
+    </linearGradient>
+    <linearGradient id="brandGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#3641d6"/>
+      <stop offset="100%" stop-color="#2833b8"/>
+    </linearGradient>
+    <linearGradient id="areaBrand" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#3641d6" stop-opacity="0.14"/>
+      <stop offset="100%" stop-color="#3641d6" stop-opacity="0.00"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Card frame -->
+  <rect x="1" y="1" width="1118" height="218" rx="18" fill="url(#bg)" stroke="#e1e6ee" stroke-width="1.5"/>
+
+  <!-- Subtle right-side decorative TDI chart motif (inspired by Remigio PB real series) -->
+  <g transform="translate(720, 26)" opacity="0.92">
+    <!-- subtle grid -->
+    <line x1="0" y1="24" x2="352" y2="24" stroke="#dce2ec" stroke-width="1"/>
+    <line x1="0" y1="68" x2="352" y2="68" stroke="#dce2ec" stroke-width="1"/>
+    <line x1="0" y1="112" x2="352" y2="112" stroke="#dce2ec" stroke-width="1"/>
+    <line x1="0" y1="156" x2="352" y2="156" stroke="#dce2ec" stroke-width="1"/>
+
+    <!-- dashed intervention marker at 2022 -->
+    <line x1="176" y1="16" x2="176" y2="164" stroke="#9a5116" stroke-width="2" stroke-dasharray="5 4"/>
+    <rect x="132" y="0" width="88" height="20" rx="10" fill="#fdf3ea" stroke="#e8c8ad" stroke-width="1"/>
+    <text x="176" y="14" text-anchor="middle" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="10.5" font-weight="700" fill="#9a5116">Ano c/ projeto</text>
+
+    <!-- area under municipal line -->
+    <path d="M 16 56 L 69 47 L 123 68 L 176 41 L 229 107 L 283 115 L 336 92 L 336 156 L 16 156 Z" fill="url(#areaBrand)"/>
+
+    <!-- UF median line (teal) -->
+    <polyline points="16,54 69,59 123,69 176,88 229,99 283,111 336,118" fill="none" stroke="#087f8c" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" opacity="0.85"/>
+    <circle cx="176" cy="88" r="3.5" fill="#087f8c" stroke="#ffffff" stroke-width="1.5"/>
+    <circle cx="283" cy="111" r="3.5" fill="#087f8c" stroke="#ffffff" stroke-width="1.5"/>
+    <circle cx="336" cy="118" r="3.5" fill="#087f8c" stroke="#ffffff" stroke-width="1.5"/>
+
+    <!-- municipal line (brand) -->
+    <polyline points="16,56 69,47 123,68 176,41 229,107 283,115 336,92" fill="none" stroke="#3641d6" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="16" cy="56" r="4" fill="#3641d6" stroke="#ffffff" stroke-width="1.5"/>
+    <circle cx="69" cy="47" r="4" fill="#3641d6" stroke="#ffffff" stroke-width="1.5"/>
+    <circle cx="123" cy="68" r="4" fill="#3641d6" stroke="#ffffff" stroke-width="1.5"/>
+    <circle cx="176" cy="41" r="5" fill="#3641d6" stroke="#ffffff" stroke-width="2"/>
+    <circle cx="229" cy="107" r="4" fill="#3641d6" stroke="#ffffff" stroke-width="1.5"/>
+    <circle cx="283" cy="115" r="4" fill="#3641d6" stroke="#ffffff" stroke-width="1.5"/>
+    <circle cx="336" cy="92" r="4" fill="#3641d6" stroke="#ffffff" stroke-width="1.5"/>
+
+    <!-- legend pills bottom right -->
+    <g transform="translate(8, 173)">
+      <line x1="0" y1="0" x2="18" y2="0" stroke="#3641d6" stroke-width="3" stroke-linecap="round"/>
+      <text x="24" y="4" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11" font-weight="600" fill="#475467">TDI Municipal</text>
+      <line x1="112" y1="0" x2="130" y2="0" stroke="#087f8c" stroke-width="2.5" stroke-linecap="round"/>
+      <text x="136" y="4" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11" font-weight="600" fill="#475467">Mediana da UF</text>
+      <line x1="232" y1="0" x2="250" y2="0" stroke="#9a5116" stroke-width="2" stroke-dasharray="4 3"/>
+      <text x="256" y="4" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11" font-weight="600" fill="#475467">Projeto</text>
+    </g>
+  </g>
+
+  <!-- Left side: Brand icon matching dashboard + Title -->
+  <g transform="translate(46, 38)">
+    <!-- Open book icon matching aplicacao/web/index.html -->
+    <rect x="0" y="0" width="48" height="48" rx="13" fill="url(#brandGrad)"/>
+    <g transform="translate(11, 11)" fill="none" stroke="#ffffff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M2 5.5c4-1 7 .2 10 2.5 2.5-2.3 6-3.5 10-2.5v13.5c-4-1-7.5.2-10 2.5-3-2.3-6-3.5-10-2.5z"/>
+      <path d="M12 8v13.5"/>
+    </g>
+    <text x="64" y="21" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="12" font-weight="700" letter-spacing="1.2" fill="#3641d6">OBSERVATÓRIO EDUCACIONAL · UFPB</text>
+    <text x="64" y="43" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="13.5" font-weight="500" fill="#475467">Projeto acadêmico independente · Ensino Fundamental</text>
+  </g>
+
+  <!-- Main Heading -->
+  <text x="46" y="130" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="35" font-weight="800" letter-spacing="-1.1" fill="#182230">Impacto Educacional</text>
+  <text x="46" y="160" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="22" font-weight="600" letter-spacing="-0.4" fill="#3641d6">Instituto Alpargatas</text>
+
+  <!-- Status pills -->
+  <g transform="translate(46, 174)">
+    <rect x="0" y="0" width="152" height="24" rx="12" fill="#e0f4f2"/>
+    <circle cx="14" cy="12" r="3.5" fill="#087f8c"/>
+    <text x="24" y="16" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="700" fill="#07656e">Dados oficiais INEP/IBGE</text>
+
+    <rect x="162" y="0" width="158" height="24" rx="12" fill="#fdf3ea" stroke="#eed1b8" stroke-width="1"/>
+    <circle cx="176" cy="12" r="3.5" fill="#9a5116"/>
+    <text x="186" y="16" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="700" fill="#9a5116">Demo sintética 2019–2025</text>
+
+    <rect x="330" y="0" width="144" height="24" rx="12" fill="#edf1ff"/>
+    <text x="402" y="16" text-anchor="middle" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="700" fill="#3641d6">Python · dbt · DuckDB</text>
+  </g>
+</svg>

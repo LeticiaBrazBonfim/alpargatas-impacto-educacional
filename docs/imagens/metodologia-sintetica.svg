@@ -1,0 +1,158 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 380" width="1120" height="380" role="img" aria-label="Exemplo real da regra sintética em Remígio PB Anos Finais">
+  <!-- Outer card -->
+  <rect x="1" y="1" width="1118" height="378" rx="18" fill="#ffffff" stroke="#e1e6ee" stroke-width="1.5"/>
+
+  <!-- Header -->
+  <text x="36" y="38" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="700" letter-spacing="1.2" fill="#9a5116">EXEMPLO DO MECANISMO SINTÉTICO · DADOS OFICIAIS DE REMÍGIO (PB)</text>
+  <text x="36" y="64" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="20" font-weight="800" letter-spacing="-0.4" fill="#182230">Como uma queda atípica da TDI vira um projeto fictício no painel</text>
+  <text x="36" y="84" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="12" fill="#475467">Ensino Fundamental — Anos finais (Total/Total) · INEP oficial comparado à mediana dos 223 municípios da Paraíba</text>
+
+  <!-- LEFT: Plot area -->
+  <!-- x scale: years 2019..2025 -> x = 90 + i * 96 (90, 186, 282, 378, 474, 570, 666) -->
+  <!-- y scale: 15%..45% -> y = 304 - (val - 15) * (204 / 30) = 304 - (val - 15) * 6.8 -->
+  <!-- Let's double check exact pixel coords:
+       15% -> 304
+       20% -> 270
+       25% -> 236
+       30% -> 202
+       35% -> 168
+       40% -> 134
+       45% -> 100
+       Remigio (AF):
+         2019: 34.7 -> 304 - 19.7*6.8 = 170.0
+         2020: 36.8 -> 304 - 21.8*6.8 = 155.8
+         2021: 31.9 -> 304 - 16.9*6.8 = 189.1
+         2022: 38.1 -> 304 - 23.1*6.8 = 146.9
+         2023: 23.0 -> 304 - 8.0*6.8  = 249.6
+         2024: 21.1 -> 304 - 6.1*6.8  = 262.5
+         2025: 26.4 -> 304 - 11.4*6.8 = 226.5
+       PB Median (AF):
+         2019: 35.2 -> 304 - 20.2*6.8 = 166.6
+         2020: 34.0 -> 304 - 19.0*6.8 = 174.8
+         2021: 31.8 -> 304 - 16.8*6.8 = 189.8
+         2022: 27.5 -> 304 - 12.5*6.8 = 219.0
+         2023: 24.8 -> 304 - 9.8*6.8  = 237.4
+         2024: 22.1 -> 304 - 7.1*6.8  = 255.7
+         2025: 20.6 -> 304 - 5.6*6.8  = 265.9
+  -->
+
+  <!-- Plot background tint for drop window 2022-2023 -->
+  <rect x="378" y="106" width="96" height="198" fill="#fdf3ea" opacity="0.65"/>
+
+  <!-- Gridlines -->
+  <g stroke="#e1e6ee" stroke-width="1">
+    <line x1="68" y1="304" x2="690" y2="304"/>
+    <line x1="68" y1="270" x2="690" y2="270"/>
+    <line x1="68" y1="236" x2="690" y2="236"/>
+    <line x1="68" y1="202" x2="690" y2="202"/>
+    <line x1="68" y1="168" x2="690" y2="168"/>
+    <line x1="68" y1="134" x2="690" y2="134"/>
+  </g>
+
+  <!-- Y axis labels -->
+  <g font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11" fill="#475467" text-anchor="end">
+    <text x="58" y="308">15%</text>
+    <text x="58" y="274">20%</text>
+    <text x="58" y="240">25%</text>
+    <text x="58" y="206">30%</text>
+    <text x="58" y="172">35%</text>
+    <text x="58" y="138">40%</text>
+  </g>
+
+  <!-- X axis labels -->
+  <g font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" fill="#475467" text-anchor="middle">
+    <text x="90" y="324">2019</text>
+    <text x="186" y="324">2020</text>
+    <text x="282" y="324">2021</text>
+    <text x="378" y="324" font-weight="800" fill="#9a5116">2022</text>
+    <text x="474" y="324">2023</text>
+    <text x="570" y="324">2024</text>
+    <text x="666" y="324">2025</text>
+  </g>
+
+  <!-- Dashed synthetic project marker at 2022 -->
+  <line x1="378" y1="106" x2="378" y2="304" stroke="#9a5116" stroke-width="2.2" stroke-dasharray="6 4"/>
+  <rect x="308" y="96" width="140" height="22" rx="11" fill="#fdf3ea" stroke="#e4c3a7" stroke-width="1"/>
+  <text x="378" y="111" text-anchor="middle" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="10.5" font-weight="700" fill="#9a5116">Projeto fictício (t = 2022)</text>
+
+  <!-- PB Median line (teal) -->
+  <polyline points="90,166.6 186,174.8 282,189.8 378,219.0 474,237.4 570,255.7 666,265.9" fill="none" stroke="#087f8c" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <g fill="#087f8c" stroke="#ffffff" stroke-width="1.5">
+    <circle cx="90" cy="166.6" r="3.8"/>
+    <circle cx="186" cy="174.8" r="3.8"/>
+    <circle cx="282" cy="189.8" r="3.8"/>
+    <circle cx="378" cy="219.0" r="3.8"/>
+    <circle cx="474" cy="237.4" r="3.8"/>
+    <circle cx="570" cy="255.7" r="3.8"/>
+    <circle cx="666" cy="265.9" r="3.8"/>
+  </g>
+
+  <!-- Remigio municipal line (brand) -->
+  <polyline points="90,170.0 186,155.8 282,189.1 378,146.9 474,249.6 570,262.5 666,226.5" fill="none" stroke="#3641d6" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+  <g fill="#3641d6" stroke="#ffffff" stroke-width="1.8">
+    <circle cx="90" cy="170.0" r="4.5"/>
+    <circle cx="186" cy="155.8" r="4.5"/>
+    <circle cx="282" cy="189.1" r="4.5"/>
+    <circle cx="378" cy="146.9" r="5.5"/>
+    <circle cx="474" cy="249.6" r="4.5"/>
+    <circle cx="570" cy="262.5" r="4.5"/>
+    <circle cx="666" cy="226.5" r="4.5"/>
+  </g>
+
+  <!-- Key point data labels -->
+  <g font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11" font-weight="700" fill="#3641d6" text-anchor="middle">
+    <text x="186" y="145">36,8%</text>
+    <text x="378" y="137">38,1%</text>
+    <text x="474" y="268">23,0%</text>
+    <text x="570" y="281">21,1%</text>
+    <text x="666" y="216">26,4%</text>
+  </g>
+  <text x="366" y="232" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="10.2" font-weight="700" fill="#07656e" text-anchor="end">27,5%</text>
+  <text x="666" y="282" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="10.2" font-weight="700" fill="#07656e" text-anchor="middle">20,6%</text>
+
+  <!-- Drop badge inside shaded window -->
+  <rect x="394" y="182" width="64" height="24" rx="12" fill="#9a5116"/>
+  <text x="426" y="198" text-anchor="middle" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11" font-weight="750" fill="#ffffff">−15,1 p.p.</text>
+
+  <!-- Legend below chart -->
+  <g transform="translate(88, 348)" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" fill="#475467">
+    <line x1="0" y1="0" x2="22" y2="0" stroke="#3641d6" stroke-width="3" stroke-linecap="round"/>
+    <text x="28" y="4" font-weight="600">Remígio (PB)</text>
+    <line x1="128" y1="0" x2="150" y2="0" stroke="#087f8c" stroke-width="2.5" stroke-linecap="round"/>
+    <text x="156" y="4" font-weight="600">Mediana da UF (PB)</text>
+    <line x1="286" y1="0" x2="308" y2="0" stroke="#9a5116" stroke-width="2.2" stroke-dasharray="5 4"/>
+    <text x="314" y="4" font-weight="600">Ano atribuído (sintético)</text>
+  </g>
+
+  <!-- RIGHT: 4 Rule Cards -->
+  <g transform="translate(724, 102)">
+    <rect x="0" y="0" width="360" height="252" rx="14" fill="#f4f6fa" stroke="#e1e6ee" stroke-width="1.2"/>
+    <text x="18" y="26" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11" font-weight="700" letter-spacing="0.8" fill="#182230">CRITÉRIOS DE ELEGIBILIDADE</text>
+
+    <g transform="translate(18, 40)" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif">
+      <!-- Rule 1 -->
+      <rect x="0" y="0" width="324" height="34" rx="8" fill="#ffffff" stroke="#e1e6ee"/>
+      <text x="12" y="21" font-size="11" font-weight="700" fill="#07656e">1. Queda ≥ 3 p.p.</text>
+      <text x="312" y="21" text-anchor="end" font-size="11" font-weight="650" fill="#182230">−15,1 p.p. ✓</text>
+
+      <!-- Rule 2 -->
+      <rect x="0" y="42" width="324" height="34" rx="8" fill="#ffffff" stroke="#e1e6ee"/>
+      <text x="12" y="63" font-size="11" font-weight="700" fill="#07656e">2. ≥ Mediana UF + 3 p.p.</text>
+      <text x="312" y="63" text-anchor="end" font-size="11" font-weight="650" fill="#182230">+12,6 p.p. ✓</text>
+
+      <!-- Rule 3 -->
+      <rect x="0" y="84" width="324" height="34" rx="8" fill="#ffffff" stroke="#e1e6ee"/>
+      <text x="12" y="105" font-size="11" font-weight="700" fill="#07656e">3. Aceleração ≥ 2 p.p.</text>
+      <text x="312" y="105" text-anchor="end" font-size="11" font-weight="650" fill="#182230">+21,3 p.p. ✓</text>
+
+      <!-- Rule 4 -->
+      <rect x="0" y="126" width="324" height="34" rx="8" fill="#ffffff" stroke="#e1e6ee"/>
+      <text x="12" y="147" font-size="11" font-weight="700" fill="#07656e">4. Rebote posterior ≤ 1 p.p.</text>
+      <text x="312" y="147" text-anchor="end" font-size="11" font-weight="650" fill="#182230">−1,9 p.p. ✓</text>
+
+      <!-- Output pill -->
+      <rect x="0" y="170" width="324" height="30" rx="8" fill="#fdf3ea" stroke="#e4c3a7"/>
+      <text x="162" y="189" text-anchor="middle" font-size="11" font-weight="700" fill="#9a5116">Saída sintética: 5 projetos · 8 instituições · 320 benef.</text>
+    </g>
+  </g>
+</svg>

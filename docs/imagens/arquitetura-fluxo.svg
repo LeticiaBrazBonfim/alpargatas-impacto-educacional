@@ -1,0 +1,184 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 500" width="1120" height="500" role="img" aria-label="Arquitetura e fluxo de dados do projeto Impacto Educacional Instituto Alpargatas">
+  <defs>
+    <marker id="arrowBrand" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#3641d6"/>
+    </marker>
+    <marker id="arrowTeal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#087f8c"/>
+    </marker>
+    <marker id="arrowAmber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#9a5116"/>
+    </marker>
+    <marker id="arrowMuted" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#667085"/>
+    </marker>
+    <filter id="cardShadow" x="-4%" y="-6%" width="108%" height="116%">
+      <feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#101828" flood-opacity="0.06"/>
+    </filter>
+  </defs>
+
+  <!-- Outer background -->
+  <rect x="1" y="1" width="1118" height="498" rx="18" fill="#f4f6fa" stroke="#e1e6ee" stroke-width="1.5"/>
+
+  <!-- Header -->
+  <text x="36" y="38" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="700" letter-spacing="1.2" fill="#3641d6">ARQUITETURA E FLUXO DO PROJETO</text>
+  <text x="36" y="64" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="22" font-weight="800" letter-spacing="-0.4" fill="#182230">Do dado bruto ao dashboard — pipeline único, dois ambientes isolados</text>
+
+  <!-- PUBLIC TRACK CONTAINER -->
+  <rect x="28" y="84" width="1064" height="248" rx="14" fill="#ffffff" stroke="#d5dde8" stroke-width="1.2"/>
+  <rect x="44" y="96" width="234" height="24" rx="12" fill="#e0f4f2"/>
+  <circle cx="58" cy="108" r="3.5" fill="#087f8c"/>
+  <text x="68" y="112" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11" font-weight="700" fill="#07656e">AMBIENTE PÚBLICO · DEMO SINTÉTICA</text>
+  <text x="292" y="112" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" fill="#475467">Versionado no Git · pronto para publicação na Vercel</text>
+
+  <!-- Stage 1: Fontes Brutas -->
+  <g transform="translate(44, 134)" filter="url(#cardShadow)">
+    <rect x="0" y="0" width="170" height="174" rx="12" fill="#f9fafc" stroke="#e1e6ee" stroke-width="1.2"/>
+    <rect x="0" y="0" width="170" height="6" rx="3" fill="#087f8c"/>
+    <text x="14" y="26" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="10.5" font-weight="700" letter-spacing="0.6" fill="#087f8c">1 · DATA/RAW/</text>
+    <text x="14" y="46" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="13.5" font-weight="750" fill="#182230">Fontes Oficiais</text>
+    <g transform="translate(14, 62)" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11" fill="#475467">
+      <rect x="0" y="0" width="142" height="24" rx="6" fill="#e0f4f2"/>
+      <text x="8" y="16" font-weight="650" fill="#07656e">IBGE · DTB 2024 (.xls)</text>
+      <rect x="0" y="30" width="142" height="24" rx="6" fill="#e0f4f2"/>
+      <text x="8" y="46" font-weight="650" fill="#07656e">INEP · TDI 2019–25 (.xlsx)</text>
+      <rect x="0" y="64" width="142" height="36" rx="6" fill="#f1f3f7" stroke="#e1e6ee" stroke-dasharray="3 2"/>
+      <text x="8" y="79" font-size="10" font-weight="600" fill="#667085">Complementares:</text>
+      <text x="8" y="93" font-size="10" fill="#667085">IDEB 2023 · PIB 2010–23</text>
+    </g>
+  </g>
+
+  <!-- Arrow 1 -> 2 -->
+  <line x1="214" y1="221" x2="240" y2="221" stroke="#087f8c" stroke-width="2" marker-end="url(#arrowTeal)"/>
+
+  <!-- Stage 2: Preparação Python / Parquet -->
+  <g transform="translate(244, 134)" filter="url(#cardShadow)">
+    <rect x="0" y="0" width="176" height="174" rx="12" fill="#f9fafc" stroke="#e1e6ee" stroke-width="1.2"/>
+    <rect x="0" y="0" width="176" height="6" rx="3" fill="#3641d6"/>
+    <text x="14" y="26" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="10.5" font-weight="700" letter-spacing="0.6" fill="#3641d6">2 · SRC/ → PROCESSED/</text>
+    <text x="14" y="46" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="13.5" font-weight="750" fill="#182230">Python &amp; Parquet</text>
+    <text x="14" y="64" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="10.5" fill="#475467">pandas · PyArrow · openpyxl</text>
+
+    <rect x="14" y="76" width="148" height="36" rx="6" fill="#edf1ff"/>
+    <text x="22" y="92" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="9.5" font-weight="700" fill="#3641d6">data_processing.py</text>
+    <text x="22" y="106" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="10" fill="#475467">DTB + TDI → .parquet</text>
+
+    <rect x="14" y="120" width="148" height="42" rx="6" fill="#fdf3ea" stroke="#eed1b8"/>
+    <text x="22" y="136" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="9.2" font-weight="700" fill="#9a5116">gerar_projetos_sinteticos</text>
+    <text x="22" y="151" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="10" fill="#9a5116">482 casos (2019–2025)</text>
+  </g>
+
+  <!-- Arrow 2 -> 3 -->
+  <line x1="420" y1="221" x2="446" y2="221" stroke="#3641d6" stroke-width="2" marker-end="url(#arrowBrand)"/>
+
+  <!-- Stage 3: dbt Core + Star Schema -->
+  <g transform="translate(450, 134)" filter="url(#cardShadow)">
+    <rect x="0" y="0" width="206" height="174" rx="12" fill="#f9fafc" stroke="#e1e6ee" stroke-width="1.2"/>
+    <rect x="0" y="0" width="206" height="6" rx="3" fill="#3641d6"/>
+    <text x="14" y="26" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="10.5" font-weight="700" letter-spacing="0.6" fill="#3641d6">3 · DBT TRANSFORMATIONS</text>
+    <text x="14" y="46" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="13.5" font-weight="750" fill="#182230">dbt Core + dbt-duckdb</text>
+
+    <!-- Staging box -->
+    <rect x="14" y="58" width="178" height="32" rx="6" fill="#edf1ff"/>
+    <text x="22" y="72" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="10.5" font-weight="700" fill="#3641d6">Staging (views SQL)</text>
+    <text x="22" y="84" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="9.6" fill="#475467">Limpeza, tipagem e unpivot</text>
+
+    <!-- small down arrow -->
+    <line x1="103" y1="90" x2="103" y2="102" stroke="#3641d6" stroke-width="1.6" marker-end="url(#arrowBrand)"/>
+
+    <!-- Core box -->
+    <rect x="14" y="104" width="178" height="58" rx="6" fill="#eef2ff" stroke="#c7d0f7"/>
+    <text x="22" y="119" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="10.5" font-weight="700" fill="#182230">Core (modelo estrela)</text>
+    <text x="22" y="133" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="9.4" fill="#3641d6">dim_localidade · dim_calendario</text>
+    <text x="22" y="146" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="9.4" fill="#07656e">fato_taxa_distorcao_municipio</text>
+    <text x="22" y="157" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="9.4" fill="#9a5116">fato_projetos (482 linhas)</text>
+  </g>
+
+  <!-- Arrow 3 -> 4 -->
+  <line x1="656" y1="221" x2="682" y2="221" stroke="#3641d6" stroke-width="2" marker-end="url(#arrowBrand)"/>
+
+  <!-- Stage 4: DuckDB Versionado + API -->
+  <g transform="translate(686, 134)" filter="url(#cardShadow)">
+    <rect x="0" y="0" width="184" height="174" rx="12" fill="#f9fafc" stroke="#e1e6ee" stroke-width="1.2"/>
+    <rect x="0" y="0" width="184" height="6" rx="3" fill="#087f8c"/>
+    <text x="14" y="26" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="10.5" font-weight="700" letter-spacing="0.6" fill="#087f8c">4 · CONSULTA &amp; API</text>
+    <text x="14" y="46" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="13.5" font-weight="750" fill="#182230">DuckDB + FastAPI</text>
+
+    <rect x="14" y="60" width="156" height="44" rx="6" fill="#e0f4f2"/>
+    <text x="22" y="76" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="9.8" font-weight="700" fill="#07656e">consulta.duckdb</text>
+    <text x="22" y="90" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="9.8" fill="#475467">+ manifesto.json (SHA-256)</text>
+    <text x="22" y="101" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="9.2" fill="#07656e">Modo somente leitura (~1,8 MB)</text>
+
+    <rect x="14" y="112" width="156" height="48" rx="6" fill="#ffffff" stroke="#d5dde8"/>
+    <text x="22" y="128" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11" font-weight="700" fill="#182230">FastAPI / Uvicorn</text>
+    <text x="22" y="142" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="9.3" fill="#475467">/api/territorios · /api/analise</text>
+    <text x="22" y="154" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="9.5" fill="#475467">SQL parametrizado</text>
+  </g>
+
+  <!-- Arrow 4 -> 5 -->
+  <line x1="870" y1="221" x2="896" y2="221" stroke="#3641d6" stroke-width="2" marker-end="url(#arrowBrand)"/>
+
+  <!-- Stage 5: Interface Web -->
+  <g transform="translate(900, 134)" filter="url(#cardShadow)">
+    <rect x="0" y="0" width="176" height="174" rx="12" fill="#3641d6"/>
+    <text x="14" y="26" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="10.5" font-weight="700" letter-spacing="0.6" fill="#c7d0ff">5 · APLICACAO/WEB/</text>
+    <text x="14" y="47" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="14" font-weight="800" fill="#ffffff">Dashboard Web</text>
+    <text x="14" y="65" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="10.5" fill="#dce3ff">HTML · CSS · JS · TailAdmin</text>
+
+    <rect x="14" y="80" width="148" height="32" rx="6" fill="#ffffff" fill-opacity="0.14"/>
+    <text x="22" y="100" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11" font-weight="650" fill="#ffffff">📈 Trajetória da TDI</text>
+
+    <rect x="14" y="118" width="148" height="32" rx="6" fill="#ffffff" fill-opacity="0.14"/>
+    <text x="22" y="138" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11" font-weight="650" fill="#ffffff">📍 Projetos e alcance</text>
+
+    <text x="14" y="164" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="9.6" fill="#c7d0ff">Hospedagem prevista: Vercel</text>
+  </g>
+
+  <!-- PRIVATE TRACK CONTAINER -->
+  <rect x="28" y="346" width="706" height="84" rx="14" fill="#ffffff" stroke="#e4c3a7" stroke-width="1.4" stroke-dasharray="6 4"/>
+  <rect x="44" y="357" width="246" height="22" rx="11" fill="#fdf3ea"/>
+  <circle cx="57" cy="368" r="3.5" fill="#9a5116"/>
+  <text x="67" y="372" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="10.5" font-weight="700" fill="#9a5116">AMBIENTE PRIVADO · DEMO REAL LOCAL</text>
+  <text x="302" y="372" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="10.5" fill="#475467">Ignorado pelo Git (.gitignore) · bloqueado no deploy público</text>
+
+  <!-- Private mini flow -->
+  <g transform="translate(44, 386)" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif">
+    <rect x="0" y="0" width="194" height="32" rx="7" fill="#f9fafc" stroke="#e4c3a7"/>
+    <text x="10" y="14" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="9.3" font-weight="700" fill="#9a5116">projetos-IA_2020-2025.xlsx</text>
+    <text x="10" y="26" font-size="9.3" fill="#667085">Totais institucionais (2020–2025)</text>
+
+    <line x1="194" y1="16" x2="218" y2="16" stroke="#9a5116" stroke-width="1.7" marker-end="url(#arrowAmber)"/>
+
+    <rect x="222" y="0" width="168" height="32" rx="7" fill="#f9fafc" stroke="#e4c3a7"/>
+    <text x="232" y="14" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="9.3" font-weight="700" fill="#9a5116">projetos_reais.parquet</text>
+    <text x="232" y="26" font-size="9.3" fill="#667085">Mesmo esquema e grão (97 lin.)</text>
+
+    <line x1="390" y1="16" x2="414" y2="16" stroke="#9a5116" stroke-width="1.7" marker-end="url(#arrowAmber)"/>
+
+    <rect x="418" y="0" width="256" height="32" rx="7" fill="#fdf3ea" stroke="#e4c3a7"/>
+    <text x="428" y="14" font-size="10.2" font-weight="700" fill="#9a5116">data/work/ · 127.0.0.1:8001 (ALPARGATAS_MODO=real)</text>
+    <text x="428" y="26" font-size="9.3" fill="#7c471b">Reaproveita o mesmo dbt + FastAPI · só máquina local</text>
+  </g>
+
+  <!-- CI & GOVERNANCE BOX -->
+  <rect x="750" y="346" width="342" height="84" rx="14" fill="#ffffff" stroke="#c7d0f7" stroke-width="1.4"/>
+  <rect x="766" y="357" width="206" height="22" rx="11" fill="#edf1ff"/>
+  <text x="869" y="372" text-anchor="middle" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="10.5" font-weight="700" fill="#3641d6">CI / QUALIDADE · GITHUB ACTIONS</text>
+  <g transform="translate(766, 386)" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="10.4" fill="#475467">
+    <text x="0" y="12">✓ <tspan font-weight="650" fill="#182230">verificar_arquivos.py</tspan> — lista permitida e hashes</text>
+    <text x="0" y="29">✓ <tspan font-weight="650" fill="#182230">validar.py (fixture)</tspan> — testes dbt e contratos SQL</text>
+  </g>
+
+  <!-- Subtle connector from dbt/API to CI -->
+  <line x1="921" y1="308" x2="921" y2="342" stroke="#667085" stroke-width="1.3" stroke-dasharray="4 3" marker-end="url(#arrowMuted)"/>
+
+  <!-- Footer caption -->
+  <text x="32" y="458" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11" fill="#475467">
+    <tspan font-weight="700" fill="#182230">Orquestração:</tspan>
+    <tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" fill="#3641d6"> dbt_transformations/scripts/atualizar_base_consulta.py</tspan>
+    — valida, reconcilia chaves/valores e promove versões atômicas em <tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10">atual.json</tspan> (falha preserva a última base válida).
+  </text>
+  <text x="32" y="478" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="10.5" fill="#667085">
+    Mesmo contrato dimensional (Kimball) nas duas demos · <tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="9.8">id_municipio</tspan> + <tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="9.8">ano</tspan> + <tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="9.8">nr_projetos</tspan>, <tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="9.8">nr_instituicoes</tspan>, <tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="9.8">nr_beneficiados</tspan> · comparação pela mediana municipal da UF.
+  </text>
+</svg>
