@@ -19,8 +19,6 @@
 
 # Impacto Educacional Instituto Alpargatas
 
----
-
 O projeto acompanha a **taxa de distorção idade-série (TDI)** dos municípios nos anos iniciais e finais do Ensino Fundamental. A demonstração real relaciona essa trajetória aos anos com atuação registrada pelo Instituto Alpargatas. A demonstração sintética usa projetos fictícios para ilustrar a mesma análise com as taxas oficiais. As duas demonstrações são descritivas.
 
 O estudo é **acadêmico e independente**, desenvolvido a partir da disciplina de Análise de Dados da **UFPB**.
@@ -36,8 +34,6 @@ Os projetos fictícios são **anomalias implantadas deliberadamente** para ilust
 
 ## Dashboard — Demo
 
----
-
 <p align="center">
   <img src="docs/imagens/painel-demo-sintetica.svg" alt="Prévia do painel Território e Educação com dados sintéticos" width="100%" />
 </p>
@@ -52,8 +48,6 @@ A publicação na Vercel ainda apresenta uma versão anterior, baseada em regist
 
 ## Dados e Uso
 
----
-
 | Fonte | Cobertura | Origem / Natureza | Uso no projeto | Arquivo no repositório |
 | --- | --- | --- | --- | --- |
 | [**IBGE — DTB**](https://www.ibge.gov.br/geociencias/organizacao-do-territorio/divisao-regional/23701-divisao-territorial-brasileira.html) | 2024 (5.571 localidades de nível municipal · 27 UFs) | Pública oficial | Dimensão territorial e chaves IBGE | [`data/raw/DTB_relatorio_br_municipios_2024.xls`](data/raw/DTB_relatorio_br_municipios_2024.xls) |
@@ -66,8 +60,6 @@ A publicação na Vercel ainda apresenta uma versão anterior, baseada em regist
 > A lista oficial de arquivos públicos e seus hashes **SHA-256** está registrada em [`aplicacao/fontes_publicas.json`](aplicacao/fontes_publicas.json).
 
 ## Metodologia
-
----
 
 ### Como os dados sintéticos são gerados
 
@@ -96,8 +88,6 @@ O [gerador](src/gerar_projetos_sinteticos.py) usa exclusivamente as taxas oficia
 
 ## Arquitetura e Fluxo
 
----
-
 <p align="center">
   <img src="docs/imagens/arquitetura-fluxo.svg" alt="Arquitetura e fluxo de dados do projeto" width="100%" />
 </p>
@@ -112,8 +102,6 @@ O projeto adota um **pipeline único com dois ambientes isolados**, mantendo as 
 
 ## Tecnologias
 
----
-
 | Etapa | Tecnologias e Função |
 | --- | --- |
 | Preparação | ![Python 3.12](https://img.shields.io/badge/Python-3.12-3776AB?logo=python&logoColor=white) ![pandas](https://img.shields.io/badge/pandas-150458?logo=pandas&logoColor=white) ![PyArrow](https://img.shields.io/badge/PyArrow-245781?logo=apachearrow&logoColor=white) ![openpyxl](https://img.shields.io/badge/openpyxl-217346) ![xlrd](https://img.shields.io/badge/xlrd-217346) ![Apache Parquet](https://img.shields.io/badge/Apache%20Parquet-245781?logo=apacheparquet&logoColor=white)<br>As planilhas oficiais são preparadas em Parquet e a TDI alimenta o gerador de projetos fictícios. |
@@ -125,8 +113,6 @@ O projeto adota um **pipeline único com dois ambientes isolados**, mantendo as 
 | Hospedagem | ![Vercel](https://img.shields.io/badge/Vercel-000000?logo=vercel&logoColor=white)<br>Configuração de hospedagem da aplicação pública em [`aplicacao/vercel.json`](aplicacao/vercel.json). |
 
 ## Estrutura do Projeto
-
----
 
 ```text
 .
@@ -155,8 +141,6 @@ O projeto adota um **pipeline único com dois ambientes isolados**, mantendo as 
 ```
 
 ## Execução Local
-
----
 
 ### Gerar a base pública
 
