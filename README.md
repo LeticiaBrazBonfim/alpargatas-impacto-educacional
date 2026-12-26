@@ -17,9 +17,9 @@
   <a href="#execução-local">Execução Local</a>
 </p>
 
----
-
 # Impacto Educacional Instituto Alpargatas
+
+---
 
 O projeto acompanha a **taxa de distorção idade-série (TDI)** dos municípios nos anos iniciais e finais do Ensino Fundamental. A demonstração real relaciona essa trajetória aos anos com atuação registrada pelo Instituto Alpargatas. A demonstração sintética usa projetos fictícios para ilustrar a mesma análise com as taxas oficiais. As duas demonstrações são descritivas.
 
@@ -34,9 +34,9 @@ O Instituto Alpargatas é o braço social da Alpargatas. Criado em 2003, desenvo
 
 Os projetos fictícios são **anomalias implantadas deliberadamente** para ilustrar associações com quedas atípicas da TDI. A geração usa somente dados públicos e preserva os valores oficiais da TDI. A planilha institucional e seus derivados são mantidos localmente.
 
----
-
 ## Dashboard — Demo
+
+---
 
 <p align="center">
   <img src="docs/imagens/painel-demo-sintetica.svg" alt="Prévia do painel Território e Educação com dados sintéticos" width="100%" />
@@ -50,9 +50,9 @@ O painel **Território e Educação** oferece duas visões interativas, alimenta
 
 A publicação na Vercel ainda apresenta uma versão anterior, baseada em registros públicos de presença. Para abrir a versão sintética descrita aqui, siga a [execução local](#execução-local). [Painel publicado](https://alpargatas-impacto-educacional.vercel.app/).
 
----
-
 ## Dados e Uso
+
+---
 
 | Fonte | Cobertura | Origem / Natureza | Uso no projeto | Arquivo no repositório |
 | --- | --- | --- | --- | --- |
@@ -65,9 +65,9 @@ A publicação na Vercel ainda apresenta uma versão anterior, baseada em regist
 
 > A lista oficial de arquivos públicos e seus hashes **SHA-256** está registrada em [`aplicacao/fontes_publicas.json`](aplicacao/fontes_publicas.json).
 
----
-
 ## Metodologia
+
+---
 
 ### Como os dados sintéticos são gerados
 
@@ -94,9 +94,9 @@ O [gerador](src/gerar_projetos_sinteticos.py) usa exclusivamente as taxas oficia
 - **Angrist, J. D. e Pischke, J.-S. (2009).** *Mostly Harmless Econometrics* (Princeton University Press) discute os limites de comparações antes e depois em avaliações de impacto.
 - **Gertler, P. J. et al. (2016):** *Impact Evaluation in Practice* (2ª ed., [World Bank](https://hdl.handle.net/10986/25030) / IDB) — distinção entre monitoramento descritivo e avaliação causal de programas.
 
----
-
 ## Arquitetura e Fluxo
+
+---
 
 <p align="center">
   <img src="docs/imagens/arquitetura-fluxo.svg" alt="Arquitetura e fluxo de dados do projeto" width="100%" />
@@ -110,9 +110,9 @@ O projeto adota um **pipeline único com dois ambientes isolados**, mantendo as 
 4. **Base de consulta e API**. O atualizador do dbt reconcilia as camadas e ativa a versão validada de `consulta.duckdb` e `manifesto.json`. O [empacotador](aplicacao/pacote_publico.py) prepara a versão sintética para hospedagem. A [API FastAPI](aplicacao/app.py) confere o SHA-256 e abre o DuckDB em modo somente leitura.
 5. **Interface e qualidade (`aplicacao/web/` + `.github/`):** o dashboard envia os filtros à API, enquanto o **GitHub Actions** valida em cada PR a lista de arquivos permitidos e roda a fixture sintética.
 
----
-
 ## Tecnologias
+
+---
 
 | Etapa | Tecnologias e Função |
 | --- | --- |
@@ -124,9 +124,9 @@ O projeto adota um **pipeline único com dois ambientes isolados**, mantendo as 
 | Validação | ![GitHub Actions](https://img.shields.io/badge/GitHub%20Actions-1864AB?logo=githubactions&logoColor=white)<br>O workflow valida os arquivos versionados e os contratos com dados sintéticos em cada PR. |
 | Hospedagem | ![Vercel](https://img.shields.io/badge/Vercel-000000?logo=vercel&logoColor=white)<br>Configuração de hospedagem da aplicação pública em [`aplicacao/vercel.json`](aplicacao/vercel.json). |
 
----
-
 ## Estrutura do Projeto
+
+---
 
 ```text
 .
@@ -154,9 +154,9 @@ O projeto adota um **pipeline único com dois ambientes isolados**, mantendo as 
 └── README.md
 ```
 
----
-
 ## Execução Local
+
+---
 
 ### Gerar a base pública
 
@@ -212,8 +212,6 @@ export ALPARGATAS_MODO=real
 ```
 
 A aplicação usa o banco indicado em `data/work/demo-real-atual.json` e aceita acesso apenas pela interface local. O Git ignora a planilha, o Parquet real e os bancos locais. O empacotador público aceita somente a demonstração sintética.
-
----
 
 <p align="center">
   <sub>Projeto acadêmico independente · UFPB · Feito com dados abertos do INEP e IBGE</sub>
