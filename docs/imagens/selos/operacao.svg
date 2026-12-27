@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="182" height="22" viewBox="0 0 182 22" role="img">
+  <title>Git, uv, GNU Make</title>
+  <g fill="#fff" font-family="Verdana, Arial, sans-serif" font-size="11" font-weight="600">
+    <rect x="0" y="0" width="55" height="22" rx="4" fill="#ab361e"/>
+    <path fill="#ffffff" transform="translate(7 4) scale(0.5833333)" d="M13.09 23.549a1.54 1.54 0 0 1-2.18 0L.451 13.089a1.54 1.54 0 0 1 0-2.179l7.191-7.19 2.733 2.733a1.85 1.85 0 0 0 .964 2.326v6.66a1.849 1.849 0 1 0 1.54 0V8.957l2.508 2.508a1.85 1.85 0 1 0 1.09-1.09l-2.634-2.634a1.85 1.85 0 0 0-2.378-2.377L8.73 2.63 10.91.451a1.54 1.54 0 0 1 2.179 0l10.459 10.46a1.54 1.54 0 0 1 0 2.179z"/>
+    <text x="27" y="15">Git</text>
+    <rect x="59" y="0" width="49" height="22" rx="4" fill="#6c3fb5"/>
+    <path fill="#ffffff" transform="translate(66 4) scale(0.5833333)" d="m0 .1058.0504 11.9496.0403 9.5597c.0055 1.3199 1.08 2.3854 2.4 2.3798l9.5596-.0403 5.9749-.0252.6075-.0026c1.316-.0056 2.3799-1.0963 2.3799-2.4123h1.0946v2.3894L24 23.9042 23.8992.005 12.9056.0513l.0463 9.5245v5.9637h-1.9583L11.04 9.584 10.9936.0594Z"/>
+    <text x="86" y="15">uv</text>
+    <rect x="112" y="0" width="70" height="22" rx="4" fill="#235c99"/>
+    <text x="120" y="15">GNU Make</text>
+  </g>
+</svg>

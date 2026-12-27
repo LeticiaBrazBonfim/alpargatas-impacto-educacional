@@ -3,10 +3,10 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/UFPB-An%C3%A1lise%20de%20Dados-3641d6?style=flat-square" alt="UFPB · Análise de Dados" />
-  <img src="https://img.shields.io/badge/Dados%20Oficiais-INEP%20%C2%B7%20IBGE-087f8c?style=flat-square" alt="Dados Oficiais INEP e IBGE" />
-  <img src="https://img.shields.io/badge/Demo%20P%C3%BAblica-Sint%C3%A9tica%202019--2025-9a5116?style=flat-square" alt="Demo Sintética 2019-2025" />
-  <img src="https://img.shields.io/badge/Pipeline-Python%20%C2%B7%20dbt%20%C2%B7%20DuckDB-182230?style=flat-square" alt="Python · dbt · DuckDB" />
+  <img src="docs/imagens/selos/contexto.svg" alt="UFPB · Análise de Dados" />
+  <img src="docs/imagens/selos/fontes.svg" alt="Dados oficiais · INEP e IBGE" />
+  <img src="docs/imagens/selos/demo.svg" alt="Demo sintética · 2019–2025" />
+  <img src="docs/imagens/selos/pipeline.svg" alt="Python · dbt · DuckDB" />
 </p>
 
 <p align="center">
@@ -49,14 +49,14 @@ O painel **Território e Educação** oferece duas visões interativas, alimenta
 
 ## Dados e Uso
 
-| Fonte | Cobertura | Origem / Natureza | Uso no projeto | Arquivo no repositório |
-| --- | --- | --- | --- | --- |
-| [**IBGE — DTB**](https://www.ibge.gov.br/geociencias/organizacao-do-territorio/divisao-regional/23701-divisao-territorial-brasileira.html) | 2024 (5.571 localidades de nível municipal · 27 UFs) | Pública oficial | Dimensão territorial e chaves IBGE | [`data/raw/DTB_relatorio_br_municipios_2024.xls`](data/raw/DTB_relatorio_br_municipios_2024.xls) |
-| [**INEP — IDEB**](https://www.gov.br/inep/pt-br/areas-de-atuacao/pesquisas-estatisticas-e-indicadores/ideb/resultados) | Edição 2023 (anos iniciais) | Pública oficial | Acervo complementar, fora das consultas do painel | [`data/raw/IDEB_anos_iniciais_2023.xlsx`](data/raw/IDEB_anos_iniciais_2023.xlsx) |
-| [**IBGE — PIB dos Municípios**](https://www.ibge.gov.br/estatisticas/economicas/contas-nacionais/9088-produto-interno-bruto-dos-municipios.html?t=resultados) | 2010–2023 | Pública oficial | Acervo complementar, fora das consultas do painel | [`data/raw/PIB_municipios_2010-2023.xlsx`](data/raw/PIB_municipios_2010-2023.xlsx) |
-| [**INEP — TDI Municipal**](https://www.gov.br/inep/pt-br/acesso-a-informacao/dados-abertos/indicadores-educacionais/taxas-de-distorcao-idade-serie) | 2019–2025 (77.982 obs. Total/Total) | Pública oficial | Indicador principal do painel e insumo da geração sintética | [`data/raw/TDI_MUNICIPIOS_*.xlsx`](data/raw/) |
-| **Instituto Alpargatas (Real)** | 2020–2025 (97 registros) | **Privada / restrita** | Demonstração local autorizada (`nr_projetos`, `nr_instituicoes`, `nr_beneficiados`) | *Ignorado pelo Git* (`data/raw/` e `data/processed/`) |
-| **Projetos fictícios** | 2019–2025 (482 registros) | **Sintética pública** | Registros gerados pelo projeto acadêmico a partir da TDI oficial | [`data/processed/projetos_sinteticos.parquet`](data/processed/projetos_sinteticos.parquet) |
+| Fonte | Cobertura | Origem / Natureza | Uso no projeto |
+| --- | --- | --- | --- |
+| [**IBGE — DTB**](https://www.ibge.gov.br/geociencias/organizacao-do-territorio/divisao-regional/23701-divisao-territorial-brasileira.html) | 2024 (5.571 localidades de nível municipal · 27 UFs) | Pública oficial | Dimensão territorial e chaves IBGE |
+| [**INEP — IDEB**](https://www.gov.br/inep/pt-br/areas-de-atuacao/pesquisas-estatisticas-e-indicadores/ideb/resultados) | Edição 2023 (anos iniciais) | Pública oficial | Acervo complementar, fora das consultas do painel |
+| [**IBGE — PIB dos Municípios**](https://www.ibge.gov.br/estatisticas/economicas/contas-nacionais/9088-produto-interno-bruto-dos-municipios.html?t=resultados) | 2010–2023 | Pública oficial | Acervo complementar, fora das consultas do painel |
+| [**INEP — TDI Municipal**](https://www.gov.br/inep/pt-br/acesso-a-informacao/dados-abertos/indicadores-educacionais/taxas-de-distorcao-idade-serie) | 2019–2025 (77.982 obs. Total/Total) | Pública oficial | Indicador principal do painel e insumo da geração sintética |
+| **Instituto Alpargatas (Real)** | 2020–2025 (97 registros) | **Privada / restrita** | Demonstração local autorizada (`nr_projetos`, `nr_instituicoes`, `nr_beneficiados`) |
+| **Projetos fictícios** | 2019–2025 (482 registros) | **Sintética pública** | Registros gerados pelo projeto acadêmico a partir da TDI oficial |
 
 > A lista oficial de arquivos públicos e seus hashes **SHA-256** está registrada em [`aplicacao/fontes_publicas.json`](aplicacao/fontes_publicas.json).
 
@@ -107,13 +107,13 @@ O projeto adota um **pipeline único com dois ambientes isolados**. O Makefile c
 
 | Etapa | Tecnologias e Função |
 | --- | --- |
-| Preparação | ![Python 3.12](https://img.shields.io/badge/Python-3.12-3776AB?logo=python&logoColor=white) ![pandas](https://img.shields.io/badge/pandas-150458?logo=pandas&logoColor=white) ![PyArrow](https://img.shields.io/badge/PyArrow-245781?logo=apachearrow&logoColor=white) ![openpyxl](https://img.shields.io/badge/openpyxl-217346) ![xlrd](https://img.shields.io/badge/xlrd-217346) ![Apache Parquet](https://img.shields.io/badge/Apache%20Parquet-245781?logo=apacheparquet&logoColor=white)<br>As planilhas oficiais são preparadas em Parquet e a TDI alimenta o gerador de projetos fictícios. |
-| Transformação | ![SQL](https://img.shields.io/badge/SQL-376791) ![dbt Core](https://img.shields.io/badge/dbt-Core-E15B3D) ![dbt-duckdb](https://img.shields.io/badge/dbt--duckdb-E15B3D) ![DuckDB](https://img.shields.io/badge/DuckDB-4D4800?logo=duckdb&logoColor=FFE800)<br>O dbt usa views no staging e materializa fatos e dimensões no DuckDB. |
-| Consulta | ![FastAPI](https://img.shields.io/badge/FastAPI-00796B?logo=fastapi&logoColor=white) ![Uvicorn](https://img.shields.io/badge/Uvicorn-00796B)<br>A API lê o DuckDB em modo somente leitura. O pacote público tem dois fatos, TDI oficial e projetos municipais, e duas dimensões, município e ano. |
-| Interface | ![HTML](https://img.shields.io/badge/HTML-C54426?logo=html5&logoColor=white) ![CSS](https://img.shields.io/badge/CSS-663399?logo=css&logoColor=white) ![JavaScript](https://img.shields.io/badge/JavaScript-494000?logo=javascript&logoColor=F7DF1E) ![TailAdmin](https://img.shields.io/badge/TailAdmin-465FFF)<br>A interface exibe os resultados da API e usa componentes adaptados do TailAdmin HTML. |
-| Operação do projeto | ![Git](https://img.shields.io/badge/Git-B63C23?logo=git&logoColor=white) ![uv](https://img.shields.io/badge/uv-6C3FB5?logo=uv&logoColor=white) ![GNU Make](https://img.shields.io/badge/GNU%20Make-235C99)<br>O Git obtém o código, o uv prepara o ambiente Python e o GNU Make coordena os comandos do projeto. |
-| Validação | ![GitHub Actions](https://img.shields.io/badge/GitHub%20Actions-1864AB?logo=githubactions&logoColor=white)<br>O workflow valida os arquivos versionados e os contratos com dados sintéticos em cada PR. |
-| Hospedagem | ![Vercel](https://img.shields.io/badge/Vercel-000000?logo=vercel&logoColor=white)<br>Configuração de hospedagem da aplicação pública em [`aplicacao/vercel.json`](aplicacao/vercel.json). |
+| Preparação | ![Python 3.12, pandas, PyArrow, openpyxl, xlrd, Apache Parquet](docs/imagens/selos/preparacao.svg)<br>As planilhas oficiais são preparadas em Parquet e a TDI alimenta o gerador de projetos fictícios. |
+| Transformação | ![SQL, dbt Core, dbt-duckdb, DuckDB](docs/imagens/selos/transformacao.svg)<br>O dbt usa views no staging e materializa fatos e dimensões no DuckDB. |
+| Consulta | ![FastAPI, Uvicorn](docs/imagens/selos/consulta.svg)<br>A API lê o DuckDB em modo somente leitura. O pacote público tem dois fatos, TDI oficial e projetos municipais, e duas dimensões, município e ano. |
+| Interface | ![HTML, CSS, JavaScript, TailAdmin](docs/imagens/selos/interface.svg)<br>A interface exibe os resultados da API e usa componentes adaptados do TailAdmin HTML. |
+| Operação do projeto | ![Git, uv, GNU Make](docs/imagens/selos/operacao.svg)<br>O Git obtém o código, o uv prepara o ambiente Python e o GNU Make coordena os comandos do projeto. |
+| Validação | ![GitHub Actions](docs/imagens/selos/validacao.svg)<br>O workflow valida os arquivos versionados e os contratos com dados sintéticos em cada PR. |
+| Hospedagem | ![Vercel](docs/imagens/selos/hospedagem.svg)<br>Configuração de hospedagem da aplicação pública em [`aplicacao/vercel.json`](aplicacao/vercel.json). |
 
 ## Estrutura do Projeto
 

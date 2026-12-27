@@ -69,8 +69,8 @@
       <path d="M2 5.5c4-1 7 .2 10 2.5 2.5-2.3 6-3.5 10-2.5v13.5c-4-1-7.5.2-10 2.5-3-2.3-6-3.5-10-2.5z"/>
       <path d="M12 8v13.5"/>
     </g>
-    <text x="64" y="21" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="12" font-weight="700" letter-spacing="1.2" fill="#3641d6">OBSERVATÓRIO EDUCACIONAL · UFPB</text>
-    <text x="64" y="43" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="13.5" font-weight="500" fill="#475467">Projeto acadêmico independente · Ensino Fundamental</text>
+    <text x="64" y="21" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="12" font-weight="700" letter-spacing="1.2" fill="#3641d6">CIÊNCIA DE DADOS · UFPB</text>
+    <text x="64" y="43" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="13.5" font-weight="500" fill="#475467">Projeto acadêmico independente · Análise de Dados</text>
   </g>
 
   <!-- Main Heading -->
