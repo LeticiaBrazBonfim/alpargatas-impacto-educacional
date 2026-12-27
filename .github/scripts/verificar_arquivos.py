@@ -70,9 +70,10 @@ def regra(caminho: str, modo: str, arquivos_publicos: dict[str, str]) -> str | N
     nome = arquivo.name
     if nome in {"fontes-presenca.csv", "projetos_ia_presenca.csv"}:
         return "Extrato de presença real removido da demonstração."
-    if nome in {"profiles.yml", ".git-credentials", ".netrc", ".pypirc"} or (
-        caminho != ".env.example"
-        and (nome == ".env" or nome.endswith(".env") or nome.startswith(".env."))
+    if (
+        nome in {"profiles.yml", ".git-credentials", ".netrc", ".pypirc"}
+        or nome.endswith(".env")
+        or nome.startswith(".env.")
     ):
         return "Configuração local ou arquivo de credenciais."
     if arquivo.suffix in EXTENSOES_RESTRITAS or nome.endswith(

@@ -46,7 +46,6 @@
 .env
 *.env
 .env.*
-!.env.example
 profiles.yml
 .venv/
 .runtime/
