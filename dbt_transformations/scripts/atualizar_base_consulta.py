@@ -17,6 +17,7 @@ from config.paths import (
     ARQUIVOS_TDI,
     DATA_DIR,
     DEFAULT_PROCESSED_DIR,
+    DEFAULT_RAW_DIR,
     FILE_DTB,
     FILE_PLANILHA_IA,
     FILE_PROJETOS_REAIS,
@@ -200,6 +201,10 @@ def atualizar_real(raiz: Path) -> None:
     controle = work / "demo-real-atual.json"
     for caminho in (work, controle, FILE_PROJETOS_REAIS, FILE_PLANILHA_IA):
         conferir_caminho(caminho)
+    if not FILE_PLANILHA_IA.is_file():
+        raise ValueError(
+            f"A geração da demo real requer data/raw/{FILE_PLANILHA_IA.name}."
+        )
     aprovados = loads(
         (PROJECT_ROOT / "aplicacao/fontes_publicas.json").read_text(encoding="utf-8")
     )["sha256_processados"]
@@ -243,11 +248,20 @@ def atualizar_real(raiz: Path) -> None:
     print(f"Demonstração real atualizada: {versao.name}")
 
 
-def atualizar(raiz: Path, ambiente: str) -> None:
+def atualizar(
+    raiz: Path, ambiente: str, *, fontes_do_repositorio: bool = False
+) -> None:
+    if fontes_do_repositorio and ambiente != "publico":
+        raise ValueError("Use --fontes-do-repositorio somente com --ambiente publico.")
     if ambiente == "privado":
         atualizar_real(raiz)
         return
-    planilhas, destino = configurar(raiz, ambiente, FONTES)
+    planilhas, destino = configurar(
+        raiz,
+        ambiente,
+        FONTES,
+        fontes_publicas=DEFAULT_RAW_DIR if fontes_do_repositorio else None,
+    )
     execucoes, versoes = destino / "execucoes", destino / "versoes"
     controle = destino / "atual.json"
     for caminho in (versoes, controle):
@@ -300,8 +314,17 @@ if __name__ == "__main__":
         required=True,
         help="Pasta que contém publico/. Para a base real, use data.",
     )
+    parser.add_argument(
+        "--fontes-do-repositorio",
+        action="store_true",
+        help="Lê as planilhas públicas esperadas diretamente de data/raw/.",
+    )
     args = parser.parse_args()
     try:
-        atualizar(args.raiz, args.ambiente)
+        atualizar(
+            args.raiz,
+            args.ambiente,
+            fontes_do_repositorio=args.fontes_do_repositorio,
+        )
     except ValueError as erro:
         parser.error(str(erro))

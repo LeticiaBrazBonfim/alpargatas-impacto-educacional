@@ -20,6 +20,11 @@ WORK = (RAIZ.parent / "data/work").resolve()
 MODO = environ.get("ALPARGATAS_MODO", "sintetica")
 
 
+def banco_do_controle(caminho: Path) -> Path:
+    controle = loads(caminho.read_text(encoding="utf-8"))
+    return (caminho.parent / controle["banco"]).resolve()
+
+
 def selecionar_banco() -> Path:
     if MODO not in {"sintetica", "real"}:
         raise RuntimeError("Modo inválido. Use sintetica ou real.")
@@ -28,9 +33,10 @@ def selecionar_banco() -> Path:
     configurado = environ.get("ALPARGATAS_DUCKDB")
     if configurado:
         banco = Path(configurado).resolve()
+        if banco.suffix == ".json":
+            banco = banco_do_controle(banco)
     elif MODO == "real":
-        controle = loads((WORK / "demo-real-atual.json").read_text(encoding="utf-8"))
-        banco = (WORK / controle["banco"]).resolve()
+        banco = banco_do_controle(WORK / "demo-real-atual.json")
     else:
         banco = (RAIZ / "pacote/consulta.duckdb").resolve()
     real_local = banco.parent.parent == WORK and banco.parent.name.startswith(

@@ -16,7 +16,13 @@ def pertence_ao_ambiente(caminho: Path, ambiente: str) -> bool:
     return any(parte.casefold() == ambiente for parte in caminho.absolute().parts)
 
 
-def configurar(raiz: Path, ambiente: str, nomes: tuple[str, ...]) -> tuple[Path, Path]:
+def configurar(
+    raiz: Path,
+    ambiente: str,
+    nomes: tuple[str, ...],
+    *,
+    fontes_publicas: Path | None = None,
+) -> tuple[Path, Path]:
     raiz = raiz.absolute()
     conferir_caminho(raiz)
     if ambiente not in AMBIENTES:
@@ -25,11 +31,13 @@ def configurar(raiz: Path, ambiente: str, nomes: tuple[str, ...]) -> tuple[Path,
         raise ValueError("Indique a pasta que contém o diretório do ambiente.")
 
     pasta = raiz / ambiente
-    entradas, destino = pasta / "entradas", pasta / "base"
+    entradas = fontes_publicas if fontes_publicas is not None else pasta / "entradas"
+    destino = pasta / "base"
     for caminho in (pasta, entradas, destino, destino / "execucoes"):
         conferir_caminho(caminho)
-    if not entradas.is_dir() or {item.name for item in entradas.iterdir()} != set(
-        nomes
+    if fontes_publicas is None and (
+        not entradas.is_dir()
+        or {item.name for item in entradas.iterdir()} != set(nomes)
     ):
         raise ValueError(
             f"A pasta de entradas de {ambiente} deve conter somente: "

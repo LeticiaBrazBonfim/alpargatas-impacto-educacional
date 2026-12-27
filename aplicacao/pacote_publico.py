@@ -107,18 +107,39 @@ def conferir_copia(pacote: Path, referencia: Path, nomes: set[str]) -> None:
             )
 
 
+def origem_ativa(controle: Path) -> tuple[Path, Path]:
+    ambientes.conferir_caminho(controle)
+    atualizador = import_module("atualizar_base_consulta")
+    referencia = atualizador.caminho_versao_ativa(controle)
+    if referencia is None:
+        raise ValueError("Gere a base pública com make build antes de empacotar.")
+    nome_execucao = referencia.name.replace("consulta-site-", "build-", 1)
+    return referencia, controle.parent / "execucoes" / nome_execucao
+
+
 def main() -> None:
     parser = ArgumentParser(description=__doc__)
     parser.add_argument("acao", choices=("gerar", "validar"))
-    parser.add_argument("--referencia", type=Path, required=True)
-    parser.add_argument("--execucao", type=Path, required=True)
+    origem = parser.add_mutually_exclusive_group(required=True)
+    origem.add_argument(
+        "--controle", type=Path, help="Apontador da base pública ativa."
+    )
+    origem.add_argument("--referencia", type=Path)
+    parser.add_argument("--execucao", type=Path)
     parser.add_argument("--pacote", type=Path, required=True)
     args = parser.parse_args()
+    if (args.referencia is None) != (args.execucao is None):
+        parser.error("Use --controle ou informe --referencia e --execucao juntos.")
     try:
+        referencia, execucao = (
+            origem_ativa(args.controle)
+            if args.controle is not None
+            else (args.referencia, args.execucao)
+        )
         lista = loads(LISTA.read_text(encoding="utf-8"))
         nomes = set(lista["arquivos_pacote"])
         pacote = args.pacote
-        manifesto = validar_referencia(args.referencia, args.execucao, lista)
+        manifesto = validar_referencia(referencia, execucao, lista)
         if args.acao == "gerar":
             ambientes.conferir_caminho(pacote)
             if ambientes.pertence_ao_ambiente(pacote, "privado") or pacote.exists():
@@ -126,13 +147,13 @@ def main() -> None:
             with TemporaryDirectory(prefix=".pacote-", dir=pacote.parent) as pasta:
                 provisoria = Path(pasta)
                 for nome in nomes:
-                    copyfile(args.referencia / nome, provisoria / nome)
-                conferir_copia(provisoria, args.referencia, nomes)
+                    copyfile(referencia / nome, provisoria / nome)
+                conferir_copia(provisoria, referencia, nomes)
                 provisoria.rename(pacote)
         else:
-            if pacote.resolve() == args.referencia.resolve():
+            if pacote.resolve() == referencia.resolve():
                 raise ValueError("Use um pacote separado da versão de referência.")
-            conferir_copia(pacote, args.referencia, nomes)
+            conferir_copia(pacote, referencia, nomes)
     except (AssertionError, duckdb.Error, OSError, ValueError) as erro:
         parser.exit(1, f"Pacote reprovado: {erro}\n")
     print(f"Pacote público aprovado: {manifesto['versao']} ({manifesto['sha256']}).")

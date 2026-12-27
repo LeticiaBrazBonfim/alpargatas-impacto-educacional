@@ -14,6 +14,7 @@
   <a href="#dados-e-uso">Dados e Uso</a> ·
   <a href="#metodologia">Metodologia</a> ·
   <a href="#arquitetura-e-fluxo">Arquitetura e Fluxo</a> ·
+  <a href="#pré-requisitos">Pré-requisitos</a> ·
   <a href="#execução-local">Execução Local</a>
 </p>
 
@@ -94,13 +95,13 @@ O [gerador](src/gerar_projetos_sinteticos.py) usa exclusivamente as taxas oficia
   <img src="docs/imagens/arquitetura-fluxo.svg" alt="Arquitetura e fluxo de dados do projeto" width="100%" />
 </p>
 
-O projeto adota um **pipeline único com dois ambientes isolados**, mantendo as transformações separadas da interface:
+O projeto adota um **pipeline único com dois ambientes isolados**. O Makefile coordena a execução do projeto e o dbt ordena e testa as transformações dos modelos.
 
 1. **Ingestão e fontes (`data/raw/`):** planilhas oficiais imutáveis do IBGE e INEP; a base institucional privada fica ignorada pelo Git.
 2. **Preparação (`src/` → `data/processed/`):** scripts Python convertem as fontes em **Parquet** e geram os projetos sintéticos (`projetos_sinteticos.parquet`) com o mesmo esquema da base real.
 3. **Modelagem dimensional (`dbt_transformations/`)**. O dbt expõe o staging como views e materializa fatos e dimensões no core. A base de consulta do painel contém `dim_localidade`, `dim_calendario`, `fato_taxa_distorcao_municipio` e `fato_projetos`.
-4. **Base de consulta e API**. O atualizador do dbt reconcilia as camadas e ativa a versão validada de `consulta.duckdb` e `manifesto.json`. O [empacotador](aplicacao/pacote_publico.py) prepara a versão sintética para hospedagem. A [API FastAPI](aplicacao/app.py) confere o SHA-256 e abre o DuckDB em modo somente leitura.
-5. **Interface e qualidade (`aplicacao/web/` + `.github/`):** o dashboard envia os filtros à API, enquanto o **GitHub Actions** valida em cada PR a lista de arquivos permitidos e roda a fixture sintética.
+4. **Base de consulta e API**. Depois do build dbt, o atualizador reconcilia as camadas e ativa a versão validada de `consulta.duckdb` e `manifesto.json`. O [empacotador](aplicacao/pacote_publico.py) prepara a versão sintética para hospedagem. A [API FastAPI](aplicacao/app.py) confere o SHA-256 e abre o DuckDB em modo somente leitura.
+5. **Interface e qualidade (`aplicacao/web/` + `.github/`)**. O dashboard envia os filtros à API. Em cada PR, o GitHub Actions chama `make ci` para conferir os arquivos versionados e rodar a fixture sintética.
 
 ## Tecnologias
 
@@ -110,7 +111,7 @@ O projeto adota um **pipeline único com dois ambientes isolados**, mantendo as 
 | Transformação | ![SQL](https://img.shields.io/badge/SQL-376791) ![dbt Core](https://img.shields.io/badge/dbt-Core-E15B3D) ![dbt-duckdb](https://img.shields.io/badge/dbt--duckdb-E15B3D) ![DuckDB](https://img.shields.io/badge/DuckDB-4D4800?logo=duckdb&logoColor=FFE800)<br>O dbt usa views no staging e materializa fatos e dimensões no DuckDB. |
 | Consulta | ![FastAPI](https://img.shields.io/badge/FastAPI-00796B?logo=fastapi&logoColor=white) ![Uvicorn](https://img.shields.io/badge/Uvicorn-00796B)<br>A API lê o DuckDB em modo somente leitura. O pacote público tem dois fatos, TDI oficial e projetos municipais, e duas dimensões, município e ano. |
 | Interface | ![HTML](https://img.shields.io/badge/HTML-C54426?logo=html5&logoColor=white) ![CSS](https://img.shields.io/badge/CSS-663399?logo=css&logoColor=white) ![JavaScript](https://img.shields.io/badge/JavaScript-494000?logo=javascript&logoColor=F7DF1E) ![TailAdmin](https://img.shields.io/badge/TailAdmin-465FFF)<br>A interface exibe os resultados da API e usa componentes adaptados do TailAdmin HTML. |
-| Ambiente local | ![Git](https://img.shields.io/badge/Git-B63C23?logo=git&logoColor=white) ![uv](https://img.shields.io/badge/uv-6C3FB5?logo=uv&logoColor=white) ![Git Bash](https://img.shields.io/badge/Git%20Bash-235C99)<br>O Git obtém o código, o uv prepara o ambiente Python e o Git Bash executa os comandos do guia. |
+| Operação do projeto | ![Git](https://img.shields.io/badge/Git-B63C23?logo=git&logoColor=white) ![uv](https://img.shields.io/badge/uv-6C3FB5?logo=uv&logoColor=white) ![GNU Make](https://img.shields.io/badge/GNU%20Make-235C99)<br>O Git obtém o código, o uv prepara o ambiente Python e o GNU Make coordena os comandos do projeto. |
 | Validação | ![GitHub Actions](https://img.shields.io/badge/GitHub%20Actions-1864AB?logo=githubactions&logoColor=white)<br>O workflow valida os arquivos versionados e os contratos com dados sintéticos em cada PR. |
 | Hospedagem | ![Vercel](https://img.shields.io/badge/Vercel-000000?logo=vercel&logoColor=white)<br>Configuração de hospedagem da aplicação pública em [`aplicacao/vercel.json`](aplicacao/vercel.json). |
 
@@ -138,57 +139,42 @@ O projeto adota um **pipeline único com dois ambientes isolados**, mantendo as 
 │   │   └── core/                  # Fatos e dimensões no DuckDB
 │   └── tests/                     # Testes dbt e dados sintéticos
 ├── src/                           # Leitura e tratamento dos dados brutos em Parquet
+├── Makefile                       # Execução, validação e pacote público
 ├── requirements.txt               # Dependências do pipeline
 └── README.md
 ```
 
+## Pré-requisitos
+
+Tenha as três ferramentas disponíveis no terminal antes de começar.
+
+- **Git** para clonar o projeto. [Instalação do Git](https://git-scm.com/install/)
+- **uv** para preparar o ambiente Python 3.12 e as dependências. [Instalação do uv](https://docs.astral.sh/uv/getting-started/installation/)
+- **GNU Make** para executar os comandos do projeto. [Instalação do MSYS2 no Windows](https://www.msys2.org/) · [Pacote GNU Make no MSYS2](https://packages.msys2.org/packages/make)
+
 ## Execução Local
 
-No Windows, use o **Git Bash** com o [`uv` instalado](https://docs.astral.sh/uv/getting-started/installation/).
+1. Clone o repositório.
 
-```bash
-git clone https://github.com/LeticiaBrazBonfim/alpargatas-impacto-educacional.git
-cd alpargatas-impacto-educacional
-bash demo-local.sh
-```
+   ```text
+   git clone https://github.com/LeticiaBrazBonfim/alpargatas-impacto-educacional.git
+   ```
 
-Na primeira execução, o comando prepara o ambiente com Python 3.12 e gera a base sintética em `data/work/demo-local/`. Essa etapa pode levar alguns minutos. As próximas aberturas reaproveitam a base. Quando o servidor iniciar, abra [127.0.0.1:8000](http://127.0.0.1:8000/). Para encerrar, pressione **Ctrl+C**.
+2. Entre na pasta do projeto.
 
-<details>
-<summary>Regeneração, validação e demonstração real</summary>
+   ```text
+   cd alpargatas-impacto-educacional
+   ```
 
-### Gerar a base pública
+3. Inicie a demonstração sintética.
 
-Use `bash demo-local.sh --regerar` após atualizar as fontes ou o pipeline. O comando refaz o build e abre o painel.
+   ```text
+   make run
+   ```
 
-Para diagnóstico manual, [`src/config/paths.py`](src/config/paths.py) centraliza os caminhos a partir da raiz do projeto. `DBT_RAW_DIR` e `DBT_PROCESSED_DIR` permitem isolar as fontes públicas. Regenere a base antes de empacotá-la após mudanças no pipeline, pois o empacotador confere os hashes do código.
+A primeira execução pode levar alguns minutos. Quando o servidor iniciar, abra [127.0.0.1:8000](http://127.0.0.1:8000/). Para encerrar, pressione **Ctrl+C**.
 
-### Validação e operação
-
-Use `bash demo-local.sh --validar` para executar a suíte HTTP. Ela inicia seu próprio servidor e grava o resultado em `data/work/validacao-api-sintetica.json`. Combine com `--regerar` para validar um novo build.
-
-Para validar os contratos dbt com a fixture ou regenerar os cinco Parquets públicos do acervo, execute o comando correspondente na raiz do repositório.
-
-```bash
-uv run --no-project --python 3.12 \
-  --with-requirements requirements.txt --with-requirements aplicacao/requirements.txt \
-  python -B dbt_transformations/tests/fixtures/validar.py
-
-uv run --no-project --python 3.12 --with-requirements requirements.txt \
-  python -B src/gerar_parquets_publicos.py
-```
-
-### Demonstração real em ambiente local
-
-Com autorização de uso, coloque `projetos-IA_2020-2025.xlsx` em `data/raw/`. Encerre a demo sintética antes de abrir a real na mesma porta.
-
-```bash
-bash demo-local.sh --real
-```
-
-O comando reutiliza a base indicada em `data/work/demo-real-atual.json` ou gera uma nova com os Parquets oficiais de DTB e TDI. Use `--real --regerar` após atualizar os dados. O extrato institucional fica em `data/processed/`, e o banco e o acesso ao painel são locais.
-
-</details>
+[Guia de comandos do Makefile](docs/comandos-make.md)
 
 <p align="center">
   <sub>Projeto acadêmico independente · UFPB · Feito com dados abertos do INEP e IBGE</sub>
