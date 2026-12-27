@@ -28,8 +28,12 @@ PROJECT_ROOT = Path(__file__).resolve().parents[2]
 # :.:.:.:.:.:.:.:.:.:.:.:.:.:.:.:.:.:.:.:.:.:.:.:.:.:.:.:.:.:.:.:.:.:.
 
 DATA_DIR = PROJECT_ROOT / "data"
-RAW_DIR = Path(environ.get("DBT_RAW_DIR", DATA_DIR / "raw"))
-PROCESSED_DIR = Path(environ.get("DBT_PROCESSED_DIR", DATA_DIR / "processed"))
+DEFAULT_RAW_DIR = DATA_DIR / "raw"
+DEFAULT_PROCESSED_DIR = DATA_DIR / "processed"
+
+# Os diretórios configuráveis são usados nas execuções públicas isoladas.
+RAW_DIR = Path(environ.get("DBT_RAW_DIR", DEFAULT_RAW_DIR))
+PROCESSED_DIR = Path(environ.get("DBT_PROCESSED_DIR", DEFAULT_PROCESSED_DIR))
 
 
 # :.:.:.:.:.:.:.:.:.:.:.:.:.:.:.:.:.:.:.:.:.:.:.:.:.:.:.:.:.:.:.:.:.:.
@@ -62,8 +66,8 @@ FILE_DTB_PROCESSED = PROCESSED_DIR / "dtb_municipios.parquet"
 FILE_IDEB_PROCESSED = PROCESSED_DIR / "ideb_municipios.parquet"
 
 FILE_PROJETOS_SINTETICOS = PROCESSED_DIR / "projetos_sinteticos.parquet"
-FILE_PROJETOS_REAIS = DATA_DIR / "processed/projetos_reais.parquet"
-FILE_PLANILHA_IA = DATA_DIR / "raw/projetos-IA_2020-2025.xlsx"
+FILE_PROJETOS_REAIS = DEFAULT_PROCESSED_DIR / "projetos_reais.parquet"
+FILE_PLANILHA_IA = DEFAULT_RAW_DIR / "projetos-IA_2020-2025.xlsx"
 
 FILE_PIB_PROCESSED = PROCESSED_DIR / "pib_municipios.parquet"
 

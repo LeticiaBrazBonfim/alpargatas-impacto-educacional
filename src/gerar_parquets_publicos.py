@@ -14,8 +14,8 @@ from main import salvar_parquet
 
 
 def main() -> None:
-    raw = pth.DATA_DIR / "raw"
-    destino = pth.DATA_DIR / "processed"
+    raw = pth.DEFAULT_RAW_DIR
+    destino = pth.DEFAULT_PROCESSED_DIR
     for pasta in (raw, destino):
         conferir_caminho(pasta)
 

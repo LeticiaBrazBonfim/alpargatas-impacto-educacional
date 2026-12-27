@@ -1,2 +1,3 @@
 # Os hashes do pacote público exigem os mesmos bytes em cada checkout.
 /aplicacao/web/fontes-presenca.csv text eol=lf
+/demo-local.sh text eol=lf

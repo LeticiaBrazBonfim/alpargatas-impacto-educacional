@@ -19,7 +19,7 @@
 
 # Impacto Educacional Instituto Alpargatas
 
-O projeto acompanha a **taxa de distorção idade-série (TDI)** dos municípios nos anos iniciais e finais do Ensino Fundamental. A demonstração real relaciona essa trajetória aos anos com atuação registrada pelo Instituto Alpargatas. A demonstração sintética usa projetos fictícios para ilustrar a mesma análise com as taxas oficiais. As duas demonstrações são descritivas.
+O objetivo do projeto é investigar como a **taxa de distorção idade-série (TDI)** evoluiu nos municípios onde o Instituto Alpargatas tem atuação documentada. A análise acompanha os anos anteriores à atuação, os anos com registro e os anos seguintes, conforme a cobertura dos dados. Essa comparação descreve a trajetória dos municípios e serve de ponto de partida para investigar o possível impacto dos projetos.
 
 O estudo é **acadêmico e independente**, desenvolvido a partir da disciplina de Análise de Dados da **UFPB**.
 
@@ -27,7 +27,7 @@ O Instituto Alpargatas é o braço social da Alpargatas. Criado em 2003, desenvo
 
 | Modo | Acesso | Fontes de projetos | Cobertura | Campos |
 | --- | --- | --- | --- | --- |
-| **Demonstração sintética** | Reproduzível com dados públicos em [Execução Local](#execução-local) | Projetos fictícios + DTB e TDI oficiais | **2019–2025** (482 registros em 434 municípios e 26 UFs) | `id_municipio`, `ano`, `nr_projetos`, `nr_instituicoes`, `nr_beneficiados` |
+| **Demonstração sintética** | Pública e reproduzível em [Execução Local](#execução-local) | Projetos fictícios + DTB e TDI oficiais | **2019–2025** (482 registros em 434 municípios e 26 UFs) | `id_municipio`, `ano`, `nr_projetos`, `nr_instituicoes`, `nr_beneficiados` |
 | **Demonstração real** | Execução local para pessoas autorizadas | Planilha institucional privada + DTB e TDI oficiais | **2020–2025** (97 registros de projetos). Em 2019, há apenas TDI. | `id_municipio`, `ano`, `nr_projetos`, `nr_instituicoes`, `nr_beneficiados` |
 
 Os projetos fictícios são **anomalias implantadas deliberadamente** para ilustrar associações com quedas atípicas da TDI. A geração usa somente dados públicos e preserva os valores oficiais da TDI. A planilha institucional e seus derivados são mantidos localmente.
@@ -40,11 +40,11 @@ Os projetos fictícios são **anomalias implantadas deliberadamente** para ilust
 
 O painel **Território e Educação** oferece duas visões interativas, alimentadas por consultas SQL em modo somente leitura no DuckDB.
 
+**[Abrir o painel público](https://alpargatas-impacto-educacional.vercel.app/)**
+
 - **Trajetória educacional** compara a série do município até o ano selecionado com a mediana das taxas municipais disponíveis na UF, incluindo zeros, para cada edição e etapa. A linha vertical tracejada marca os anos com projetos.
 - **Projetos e alcance** mostra por município as contagens de projetos, instituições e beneficiados no ano selecionado. O filtro de etapa muda a TDI exibida. As contagens têm grão municipal e anual.
 - O painel distingue **zero observado**, **TDI indisponível**, **ausência de registro de projetos** e **ano fora do período de projetos**.
-
-A publicação na Vercel ainda apresenta uma versão anterior, baseada em registros públicos de presença. Para abrir a versão sintética descrita aqui, siga a [execução local](#execução-local). [Painel publicado](https://alpargatas-impacto-educacional.vercel.app/).
 
 ## Dados e Uso
 
@@ -58,6 +58,8 @@ A publicação na Vercel ainda apresenta uma versão anterior, baseada em regist
 | **Projetos fictícios** | 2019–2025 (482 registros) | **Sintética pública** | Registros gerados pelo projeto acadêmico a partir da TDI oficial | [`data/processed/projetos_sinteticos.parquet`](data/processed/projetos_sinteticos.parquet) |
 
 > A lista oficial de arquivos públicos e seus hashes **SHA-256** está registrada em [`aplicacao/fontes_publicas.json`](aplicacao/fontes_publicas.json).
+
+[Dicionário de métricas e contratos](docs/dicionario-metricas-e-contratos.md) · [Regras de negócio](docs/regras-negocio.md)
 
 ## Metodologia
 
@@ -142,60 +144,51 @@ O projeto adota um **pipeline único com dois ambientes isolados**, mantendo as 
 
 ## Execução Local
 
+No Windows, use o **Git Bash** com o [`uv` instalado](https://docs.astral.sh/uv/getting-started/installation/).
+
+```bash
+git clone https://github.com/LeticiaBrazBonfim/alpargatas-impacto-educacional.git
+cd alpargatas-impacto-educacional
+bash demo-local.sh
+```
+
+Na primeira execução, o comando prepara o ambiente com Python 3.12 e gera a base sintética em `data/work/demo-local/`. Essa etapa pode levar alguns minutos. As próximas aberturas reaproveitam a base. Quando o servidor iniciar, abra [127.0.0.1:8000](http://127.0.0.1:8000/). Para encerrar, pressione **Ctrl+C**.
+
+<details>
+<summary>Regeneração, validação e demonstração real</summary>
+
 ### Gerar a base pública
 
-Use **Git Bash** no Windows e **`uv` com Python 3.12** para executar a demonstração sintética.
+Use `bash demo-local.sh --regerar` após atualizar as fontes ou o pipeline. O comando refaz o build e abre o painel.
 
-```bash
-# 1. Clonar e configurar o ambiente
-git clone --single-branch https://github.com/LeticiaBrazBonfim/alpargatas-impacto-educacional.git
-cd alpargatas-impacto-educacional
-
-python=.venv/Scripts/python.exe
-uv venv .venv --python 3.12 &&
-  uv pip install --python "$python" -r requirements.txt -r aplicacao/requirements.txt
-
-# 2. Gerar a base DuckDB pública (sintética) e exportar o caminho
-mkdir -p data/work
-raiz=$(mktemp -d data/work/demo-XXXXXXXX)
-mkdir -p "$raiz/publico/entradas"
-cp data/raw/DTB_relatorio_br_municipios_2024.xls data/raw/TDI_MUNICIPIOS_{2019..2025}.xlsx "$raiz/publico/entradas/"
-"$python" -B dbt_transformations/scripts/atualizar_base_consulta.py --raiz "$raiz" --ambiente publico
-export ALPARGATAS_DUCKDB=$("$python" -c "import json; from pathlib import Path; b=Path('$raiz/publico/base'); print((b/json.loads((b/'atual.json').read_text())['banco']).resolve().as_posix())")
-```
-
-### Executar a aplicação
-
-No mesmo terminal, inicie a demonstração sintética e acesse [127.0.0.1:8000](http://127.0.0.1:8000/).
-
-```bash
-export ALPARGATAS_MODO=sintetica
-"$python" -m uvicorn app:app --app-dir aplicacao --host 127.0.0.1 --port 8000
-```
+Para diagnóstico manual, [`src/config/paths.py`](src/config/paths.py) centraliza os caminhos a partir da raiz do projeto. `DBT_RAW_DIR` e `DBT_PROCESSED_DIR` permitem isolar as fontes públicas. Regenere a base antes de empacotá-la após mudanças no pipeline, pois o empacotador confere os hashes do código.
 
 ### Validação e operação
 
-A suíte HTTP inicia um servidor próprio, usa a base definida em `ALPARGATAS_DUCKDB` e grava o resultado em `data/work/validacao-api-sintetica.json`. Execute os comandos abaixo no terminal em que a base sintética foi configurada.
+Use `bash demo-local.sh --validar` para executar a suíte HTTP. Ela inicia seu próprio servidor e grava o resultado em `data/work/validacao-api-sintetica.json`. Combine com `--regerar` para validar um novo build.
+
+Para validar os contratos dbt com a fixture ou regenerar os cinco Parquets públicos do acervo, execute o comando correspondente na raiz do repositório.
 
 ```bash
-"$python" -B dbt_transformations/tests/fixtures/validar.py   # Testes dbt e contratos (fixture)
-"$python" -B aplicacao/validar.py                             # Suíte HTTP da API
-```
+uv run --no-project --python 3.12 \
+  --with-requirements requirements.txt --with-requirements aplicacao/requirements.txt \
+  python -B dbt_transformations/tests/fixtures/validar.py
 
-Para regenerar os cinco Parquets do acervo público em `data/processed/`, execute `"$python" -B src/gerar_parquets_publicos.py`. Esse comando atualiza os derivados do acervo. O atualizador da base pública usa sua própria pasta de execução isolada.
+uv run --no-project --python 3.12 --with-requirements requirements.txt \
+  python -B src/gerar_parquets_publicos.py
+```
 
 ### Demonstração real em ambiente local
 
-Com autorização para uso da planilha institucional, coloque `projetos-IA_2020-2025.xlsx` em `data/raw/`. A geração usa os Parquets oficiais de DTB e TDI de `data/processed/` e grava o extrato real nessa pasta. O DuckDB e o apontador da versão ativa ficam em `data/work/`. Use o ambiente Python da seção anterior e encerre a demonstração sintética antes de reutilizar a porta 8000.
+Com autorização de uso, coloque `projetos-IA_2020-2025.xlsx` em `data/raw/`. Encerre a demo sintética antes de abrir a real na mesma porta.
 
 ```bash
-"$python" -B dbt_transformations/scripts/atualizar_base_consulta.py --raiz data --ambiente privado
-unset ALPARGATAS_DUCKDB
-export ALPARGATAS_MODO=real
-"$python" -m uvicorn app:app --app-dir aplicacao --host 127.0.0.1 --port 8000
+bash demo-local.sh --real
 ```
 
-A aplicação usa o banco indicado em `data/work/demo-real-atual.json` e aceita acesso apenas pela interface local. O Git ignora a planilha, o Parquet real e os bancos locais. O empacotador público aceita somente a demonstração sintética.
+O comando reutiliza a base indicada em `data/work/demo-real-atual.json` ou gera uma nova com os Parquets oficiais de DTB e TDI. Use `--real --regerar` após atualizar os dados. O extrato institucional fica em `data/processed/`, e o banco e o acesso ao painel são locais.
+
+</details>
 
 <p align="center">
   <sub>Projeto acadêmico independente · UFPB · Feito com dados abertos do INEP e IBGE</sub>

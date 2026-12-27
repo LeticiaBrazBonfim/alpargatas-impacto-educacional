@@ -16,6 +16,7 @@ from config.ambientes import AMBIENTES, conferir_caminho, configurar
 from config.paths import (
     ARQUIVOS_TDI,
     DATA_DIR,
+    DEFAULT_PROCESSED_DIR,
     FILE_DTB,
     FILE_PLANILHA_IA,
     FILE_PROJETOS_REAIS,
@@ -211,7 +212,7 @@ def atualizar_real(raiz: Path) -> None:
         processed = execucao / "processed"
         processed.mkdir()
         for nome in nomes_oficiais:
-            origem = DATA_DIR / "processed" / nome
+            origem = DEFAULT_PROCESSED_DIR / nome
             conferir_caminho(origem)
             copyfile(origem, processed / nome)
             if sha256(processed / nome) != aprovados[nome]:
